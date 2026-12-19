@@ -94,9 +94,10 @@
             <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
           </label>
           <div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-lg font-extrabold text-emerald-950 leading-none">نهضة</h1>
               <span id="roleBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"></span>
+              <span id="syncStatusBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">مزامنة مباشرة</span>
             </div>
             <p id="headerUserSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
           </div>
@@ -113,7 +114,6 @@
 
       <!-- ============ TEACHER VIEW ============ -->
       <div id="teacherView" class="hidden space-y-5">
-        <!-- Clean horizontal tabs -->
         <nav class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-sm">
           <button type="button" data-t-tab="recite" class="t-tab-btn tab-active px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition">التسميع</button>
           <button type="button" data-t-tab="subjects" class="t-tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">المواد والأنواع</button>
@@ -133,7 +133,6 @@
               <button id="btnCancelEditRec" type="button" class="hidden text-xs font-bold text-rose-600 hover:underline">إلغاء التعديل</button>
             </div>
 
-            <!-- Auto-status / Exam Gate Alert -->
             <div id="recProgressBanner" class="hidden rounded-xl p-3 border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2"></div>
 
             <form id="recitationForm" class="space-y-3.5 text-sm">
@@ -188,7 +187,6 @@
             </form>
           </div>
 
-          <!-- Clean Recitations Log -->
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-slate-100 flex flex-wrap gap-2 items-center justify-between">
               <h3 class="font-extrabold text-sm text-slate-800">آخر التسميعات</h3>
@@ -239,7 +237,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: المهام اليومية (بدون تاريخ استحقاق) -->
+        <!-- TAB 3: المهام اليومية -->
         <section id="t-tab-tasks" class="t-tab-panel hidden space-y-5">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
             <h2 class="text-base font-extrabold text-emerald-950">إضافة مهمة يومية</h2>
@@ -298,7 +296,7 @@
           </div>
         </section>
 
-        <!-- TAB 5: الأهداف (كم صفحة من مادة ثانوية محددة) -->
+        <!-- TAB 5: الأهداف -->
         <section id="t-tab-goals" class="t-tab-panel hidden space-y-5">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
             <h2 class="text-base font-extrabold text-emerald-950">إضافة هدف حفظ</h2>
@@ -336,7 +334,6 @@
         <!-- TAB 6: النقاط -->
         <section id="t-tab-points" class="t-tab-panel hidden space-y-5">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <!-- Subject & general points -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h2 class="text-base font-extrabold text-emerald-950">نقاط المواد والحضور والسبر</h2>
               <div id="pointsSubjectsConfig" class="space-y-2.5 text-sm"></div>
@@ -355,7 +352,6 @@
               </div>
             </div>
 
-            <!-- Task points (individual + bulk apply) -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
               <h2 class="text-base font-extrabold text-emerald-950">نقاط المهام (فردي أو جماعي)</h2>
               <div class="flex flex-wrap gap-2 items-center bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
@@ -368,14 +364,13 @@
             </div>
           </div>
 
-          <!-- Leaderboard -->
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
             <h3 class="text-base font-extrabold text-emerald-950">ترتيب الطلاب بالنقاط</h3>
             <div id="pointsLeaderboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
         </section>
 
-        <!-- TAB 7: المستخدمون + آخر تسميع (نقطة التوقف) -->
+        <!-- TAB 7: المستخدمون -->
         <section id="t-tab-users" class="t-tab-panel hidden space-y-5">
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
             <h2 class="text-base font-extrabold text-emerald-950">إضافة مستخدم</h2>
@@ -438,10 +433,9 @@
         </section>
       </div>
 
-      <!-- ============ STUDENT VIEW (بسيط ومرتب) ============ -->
+      <!-- ============ STUDENT VIEW ============ -->
       <div id="studentView" class="hidden space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Donut Chart for Goal -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col items-center justify-center text-center space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950">تقدمك في الهدف</h2>
             <div class="relative w-36 h-36">
@@ -457,7 +451,6 @@
             <p id="studentGoalTitle" class="text-xs font-bold text-slate-700"></p>
           </div>
 
-          <!-- Points Card -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-3">
             <div>
               <h2 class="text-sm font-extrabold text-emerald-950">مجموع نقاطك</h2>
@@ -467,7 +460,6 @@
             <div id="studentPointsBreakdown" class="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-2xl"></div>
           </div>
 
-          <!-- Absence Card -->
           <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-extrabold text-emerald-950">الغيابات</h2>
@@ -477,19 +469,16 @@
           </div>
         </div>
 
-        <!-- Current Position & Exam Status -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
           <h2 class="text-sm font-extrabold text-emerald-950">أين وصلت في المواد</h2>
           <div id="studentPositionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- Daily Tasks -->
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
           <h2 class="text-sm font-extrabold text-emerald-950">مهامك اليومية</h2>
           <div id="studentTasksList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Recitation History -->
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="px-5 py-3.5 border-b border-slate-100">
             <h2 class="text-sm font-extrabold text-emerald-950">سجل تسميعاتك</h2>
@@ -516,7 +505,7 @@
     </main>
   </div>
 
-  <!-- Checkpoint Modal (آخر تسميع / نقطة التوقف) -->
+  <!-- Checkpoint Modal -->
   <div id="checkpointModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
       <div class="px-5 py-3.5 bg-emerald-900 text-white flex items-center justify-between">
@@ -561,6 +550,10 @@
   <script>
     const STATE_KEY = 'nahda_platform_v3';
     const SESSION_KEY = 'nahda_session_v3';
+
+    // Firebase Realtime Database (مزامنة سحابية مجانية بين اللابتوب والموبايل)
+    const FIREBASE_DB_URL = 'https://nahda-c0f50-default-rtdb.firebaseio.com';
+    const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/nahda.json`;
 
     const DEFAULT_STATE = {
       logoDataUrl: '',
@@ -614,32 +607,141 @@
           targetPages: 5
         }
       ],
-      // { studentId: { subjectId: { subSubject, lastPage } } }
       checkpoints: {},
-      // { studentId: { subjectId: { subSubject: true } } }
       passedExams: {},
-      // { 'YYYY-MM-DD': { studentId: 'present' | 'absent' | 'excused' } }
       attendance: {}
     };
 
-    let state = loadState();
+    let state = loadLocalState();
     let currentUser = loadSession();
     let loginRole = 'teacher';
     let pendingConfirm = null;
+    let isRemoteUpdating = false;
+    let lastCloudSnapshot = '';
+    let cloudStream = null;
+    let cloudSaveTimer = null;
 
-    function loadState() {
+    function isValidState(p) {
+      return Boolean(p && Array.isArray(p.users) && Array.isArray(p.subjects));
+    }
+
+    function normalizeState(p) {
+      const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const merged = { ...base, ...p };
+      merged.pointsConfig = { ...base.pointsConfig, ...(p.pointsConfig || {}) };
+      merged.pointsConfig.perSubjectPage = { ...(base.pointsConfig.perSubjectPage || {}), ...(p.pointsConfig?.perSubjectPage || {}) };
+      merged.users = Array.isArray(p.users) ? p.users : base.users;
+      merged.subjects = Array.isArray(p.subjects) ? p.subjects : base.subjects;
+      merged.records = Array.isArray(p.records) ? p.records : [];
+      merged.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+      merged.goals = Array.isArray(p.goals) ? p.goals : [];
+      merged.checkpoints = p.checkpoints || {};
+      merged.passedExams = p.passedExams || {};
+      merged.attendance = p.attendance || {};
+      return merged;
+    }
+
+    function setSyncBadge(text, mode = 'ok') {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      if (mode === 'busy') el.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800';
+      else if (mode === 'err') el.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700';
+      else el.className = 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      el.textContent = text;
+    }
+
+    function loadLocalState() {
       try {
         const raw = localStorage.getItem(STATE_KEY);
         if (raw) {
           const p = JSON.parse(raw);
-          if (p && Array.isArray(p.users) && Array.isArray(p.subjects)) return p;
+          if (isValidState(p)) return normalizeState(p);
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveState() {
+    function saveLocalState() {
       try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    async function pushCloudState() {
+      const snapshot = JSON.stringify(state);
+      lastCloudSnapshot = snapshot;
+      setSyncBadge('جاري الحفظ...', 'busy');
+      try {
+        const res = await fetch(FIREBASE_NODE_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: snapshot
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncBadge('مزامنة مباشرة', 'ok');
+      } catch (e) {
+        setSyncBadge('محلي (تحقق من النت)', 'err');
+      }
+    }
+
+    function saveState() {
+      saveLocalState();
+      if (isRemoteUpdating) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(pushCloudState, 180);
+    }
+
+    function refreshCurrentUserFromState() {
+      if (!currentUser) return;
+      const fresh = state.users.find(u => u.id === currentUser.id);
+      if (fresh) currentUser = fresh;
+    }
+
+    function applyCloudPayload(payload) {
+      if (!isValidState(payload)) return false;
+      const normalized = normalizeState(payload);
+      const snap = JSON.stringify(normalized);
+      if (snap === lastCloudSnapshot) return false;
+      lastCloudSnapshot = snap;
+      isRemoteUpdating = true;
+      state = normalized;
+      saveLocalState();
+      refreshCurrentUserFromState();
+      renderAppShell();
+      isRemoteUpdating = false;
+      setSyncBadge('مزامنة مباشرة', 'ok');
+      return true;
+    }
+
+    async function initCloudSync() {
+      setSyncBadge('جاري الاتصال...', 'busy');
+      try {
+        const res = await fetch(FIREBASE_NODE_URL, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (isValidState(data)) {
+          applyCloudPayload(data);
+        } else {
+          // أول تشغيل: ارفع الحالة الافتراضية إلى Firebase
+          await pushCloudState();
+        }
+      } catch (e) {
+        setSyncBadge('محلي (تحقق من النت)', 'err');
+      }
+
+      if (cloudStream) cloudStream.close();
+      try {
+        cloudStream = new EventSource(FIREBASE_NODE_URL);
+        cloudStream.addEventListener('put', (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg.path === '/' && isValidState(msg.data)) {
+              applyCloudPayload(msg.data);
+            }
+          } catch (e) {}
+        });
+        cloudStream.onerror = () => {
+          setSyncBadge('إعادة اتصال...', 'busy');
+        };
+      } catch (e) {}
     }
 
     function loadSession() {
@@ -697,7 +799,6 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    /* ============ PROGRESS & EXAM (سبر) ENGINE ============ */
     function isExamPassed(studentId, subjectId, subName) {
       return Boolean(state.passedExams?.[studentId]?.[subjectId]?.[subName]);
     }
@@ -713,57 +814,31 @@
       const list = getSubList(sub);
       if (list.length === 0) return { subName: '', nextPage: 1, lastPage: 0, totalPages: 0, awaitingExam: false, allCompleted: false };
 
-      // Check manual checkpoint
       const cp = state.checkpoints?.[studentId]?.[subjectId] || null;
-      // Walk through ordered secondary subjects respecting the Exam (سبر) gate
       for (let i = 0; i < list.length; i++) {
         const item = list[i];
         const passed = isExamPassed(studentId, subjectId, item.name);
         if (passed) continue;
 
-        // Max page from records for this sub-subject
         const recs = state.records.filter(r => r.studentId === studentId && r.subjectId === subjectId && r.subSubject === item.name);
         let maxPage = recs.reduce((m, r) => Math.max(m, Number(r.toPage) || 0), 0);
 
-        // Include manual checkpoint if it points to this sub-subject (or past it)
         if (cp) {
           const cpIdx = list.findIndex(x => x.name === cp.subSubject);
           if (cpIdx === i) maxPage = Math.max(maxPage, Number(cp.lastPage) || 0);
-          else if (cpIdx > i) continue; // checkpoint already ahead
+          else if (cpIdx > i) continue;
         }
 
         if (maxPage >= item.totalPages) {
-          return {
-            subName: item.name,
-            lastPage: item.totalPages,
-            nextPage: item.totalPages,
-            totalPages: item.totalPages,
-            awaitingExam: true,
-            allCompleted: false
-          };
+          return { subName: item.name, lastPage: item.totalPages, nextPage: item.totalPages, totalPages: item.totalPages, awaitingExam: true, allCompleted: false };
         }
-        return {
-          subName: item.name,
-          lastPage: maxPage,
-          nextPage: maxPage + 1,
-          totalPages: item.totalPages,
-          awaitingExam: false,
-          allCompleted: false
-        };
+        return { subName: item.name, lastPage: maxPage, nextPage: maxPage + 1, totalPages: item.totalPages, awaitingExam: false, allCompleted: false };
       }
 
       const last = list[list.length - 1];
-      return {
-        subName: last.name,
-        lastPage: last.totalPages,
-        nextPage: last.totalPages,
-        totalPages: last.totalPages,
-        awaitingExam: false,
-        allCompleted: true
-      };
+      return { subName: last.name, lastPage: last.totalPages, nextPage: last.totalPages, totalPages: last.totalPages, awaitingExam: false, allCompleted: true };
     }
 
-    /* ============ GOALS & POINTS ENGINE ============ */
     function calcGoalProgress(goal, studentIdForCalc = null) {
       const target = Math.max(1, Number(goal.targetPages) || 1);
       const recs = state.records.filter(r => {
@@ -817,7 +892,6 @@
       return dates;
     }
 
-    /* ============ LOGO & SHELL ============ */
     function applyLogo() {
       const has = Boolean(state.logoDataUrl);
       ['loginLogoImg', 'headerLogoImg'].forEach(id => {
@@ -856,7 +930,6 @@
       else renderStudentView();
     }
 
-    /* ============ TEACHER RENDERS ============ */
     function populateRecSelects(autoApplyPosition = false) {
       const students = getStudents();
       const stuSel = document.getElementById('recStudent');
@@ -1025,7 +1098,6 @@
       updateRecSubOptions(true);
     }
 
-    /* TAB 2: المواد والأنواع */
     function renderSubjectsManage() {
       const grid = document.getElementById('subjectsManageGrid');
       grid.innerHTML = state.subjects.map(sub => {
@@ -1096,7 +1168,6 @@
         saveState(); renderTeacherAll(); toast('تمت الإضافة');
       }));
 
-      // Recitation types
       const typesWrap = document.getElementById('recTypesList');
       typesWrap.innerHTML = state.recitationTypes.map((t, i) => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold">
@@ -1111,7 +1182,6 @@
       }));
     }
 
-    /* TAB 3: المهام اليومية */
     function renderTasksManage() {
       const picker = document.getElementById('taskStudentsPicker');
       picker.innerHTML = getStudents().map(s => `
@@ -1151,7 +1221,6 @@
       }));
     }
 
-    /* TAB 4: الحضور والغياب */
     function renderAttendanceTab() {
       const dateInput = document.getElementById('attDateInput');
       if (!dateInput.value) dateInput.value = todayStr();
@@ -1204,7 +1273,6 @@
       }).join('');
     }
 
-    /* TAB 5: الأهداف */
     function updateGoalSubSelect() {
       const mainId = document.getElementById('goalMainSubject').value;
       const list = getSubList(getSubject(mainId));
@@ -1259,7 +1327,6 @@
       }));
     }
 
-    /* TAB 6: النقاط */
     function renderPointsTab() {
       const cfg = state.pointsConfig || { perSubjectPage: {}, perAttendance: 5, perExamPass: 20 };
       document.getElementById('ptsPerAttendance').value = Number(cfg.perAttendance) || 0;
@@ -1307,7 +1374,6 @@
       `).join('');
     }
 
-    /* TAB 7: المستخدمون + زر آخر تسميع */
     function renderUsersManage() {
       const tbody = document.getElementById('usersTableBody');
       tbody.innerHTML = state.users.map(u => `
@@ -1368,7 +1434,6 @@
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    /* TAB 8: التقارير */
     function renderReportsTab() {
       const sel = document.getElementById('reportStudentSelect');
       const students = getStudents();
@@ -1474,12 +1539,10 @@
       renderReportsTab();
     }
 
-    /* ============ STUDENT VIEW ============ */
     function renderStudentView() {
       const sid = currentUser.id;
       const myRecs = state.records.filter(r => r.studentId === sid).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
-      // Donut goal chart
       const goal = state.goals.find(g => g.studentId === sid) || state.goals.find(g => g.studentId === 'all') || null;
       const circ = 2 * Math.PI * 50;
       const circle = document.getElementById('studentDonutCircle');
@@ -1496,7 +1559,6 @@
         document.getElementById('studentGoalTitle').textContent = 'لا يوجد هدف محدد بعد';
       }
 
-      // Points
       const pts = calcStudentPoints(sid);
       document.getElementById('studentTotalPoints').textContent = pts.total;
       document.getElementById('studentPointsBreakdown').innerHTML = `
@@ -1506,14 +1568,12 @@
         <div class="flex justify-between"><span>السبر:</span><b>${pts.examPts}</b></div>
       `;
 
-      // Absences
       const abs = getStudentAbsences(sid);
       document.getElementById('studentAbsenceCount').textContent = `${abs.length} يوم`;
       document.getElementById('studentAbsenceDates').innerHTML = abs.length === 0
         ? `<span class="text-emerald-700 font-bold">لا توجد غيابات، أحسنت!</span>`
         : abs.map(a => `<span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-bold">${esc(a.date)}${a.status === 'excused' ? ' (بعذر)' : ''}</span>`).join('');
 
-      // Positions
       document.getElementById('studentPositionsGrid').innerHTML = state.subjects.map(s => {
         const pos = getStudentPosition(sid, s.id);
         return `
@@ -1527,7 +1587,6 @@
         `;
       }).join('');
 
-      // Daily Tasks
       const myTasks = state.tasks.filter(t => t.audience === 'all' || (t.targetStudentIds || []).includes(sid));
       const tWrap = document.getElementById('studentTasksList');
       tWrap.innerHTML = myTasks.length === 0
@@ -1556,7 +1615,6 @@
         saveState(); renderStudentView();
       }));
 
-      // History table
       const tbody = document.getElementById('studentRecordsBody');
       const empty = document.getElementById('studentRecordsEmpty');
       if (myRecs.length === 0) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; }
@@ -1826,6 +1884,7 @@
 
     document.getElementById('recDate').value = todayStr();
     renderAppShell();
+    initCloudSync();
   </script>
 </body>
 </html>

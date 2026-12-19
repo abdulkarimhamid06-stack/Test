@@ -262,16 +262,30 @@
 
         <!-- TAB 3: المهام اليومية -->
         <section id="t-tab-tasks" class="t-tab-panel hidden space-y-5">
+          <!-- إدارة مجموعات المهام -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <h2 class="text-base font-extrabold text-emerald-950">مجموعات المهام</h2>
+            <form id="addTaskGroupForm" class="flex flex-col sm:flex-row gap-2.5">
+              <input id="newTaskGroupName" type="text" required placeholder="اسم المجموعة (مثلاً: مهام يومية، ورد القرآن، سلوك...)" class="flex-1 px-3 py-2 text-sm rounded-xl border border-slate-300" />
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-bold">إضافة مجموعة</button>
+            </form>
+            <div id="taskGroupsChips" class="flex flex-wrap gap-2"></div>
+          </div>
+
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3.5">
             <h2 class="text-base font-extrabold text-emerald-950">إضافة مهمة يومية</h2>
             <form id="addTaskForm" class="space-y-3 text-sm">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المهمة</label>
                   <input id="taskTitle" type="text" required placeholder="مثلاً: قراءة صفحتين من الورد اليومي" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 mb-1">نقاط المهمة</label>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">المجموعة</label>
+                  <select id="taskGroupSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">نقاط المرة الواحدة</label>
                   <input id="taskPoints" type="number" min="0" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
                 </div>
               </div>
@@ -279,6 +293,33 @@
                 <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل (اختياري)</label>
                 <input id="taskDetails" type="text" placeholder="وصف مختصر..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
+
+              <!-- خيارات متقدمة للمهمة: زيادة العدد + خيارات شرطية بقلب المهمة -->
+              <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-3">
+                <div class="flex flex-wrap items-center gap-4 text-xs font-bold">
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input id="taskAllowQuantity" type="checkbox" class="w-4 h-4 accent-emerald-800 rounded" />
+                    <span>تفعيل زيادة عدد المرات (كل مرة بنقاطها)</span>
+                  </label>
+                  <div id="taskMaxQtyWrap" class="hidden flex items-center gap-1.5">
+                    <span class="text-slate-600">الحد الأقصى:</span>
+                    <input id="taskMaxQuantity" type="number" min="1" placeholder="بلا حد" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white" />
+                  </div>
+                  <label class="flex items-center gap-1.5 cursor-pointer">
+                    <input id="taskHasVariants" type="checkbox" class="w-4 h-4 accent-emerald-800 rounded" />
+                    <span>تفعيل خيارات بقلب المهمة (حسب الحالة)</span>
+                  </label>
+                </div>
+
+                <div id="taskVariantsBuilder" class="hidden space-y-2 border-t border-slate-200 pt-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-emerald-950">الحالات / الخيارات داخل المهمة:</span>
+                    <button id="btnAddTaskVariantRow" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold">+ إضافة خيار</button>
+                  </div>
+                  <div id="taskVariantsRows" class="space-y-2"></div>
+                </div>
+              </div>
+
               <div class="space-y-2">
                 <div class="flex flex-wrap gap-4 text-xs font-bold">
                   <label class="flex items-center gap-1.5 cursor-pointer">
@@ -306,14 +347,26 @@
             </div>
             <textarea id="bulkTasksTextarea" rows="4" placeholder="مثال:&#10;قراءة صفحتين من الورد اليومي&#10;مراجعة الوجه الأول من سورة البقرة&#10;الاستماع لتلاوة الشيخ" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-700/25"></textarea>
             <div class="flex flex-wrap gap-3 items-center justify-between text-xs">
-              <div class="flex items-center gap-2">
-                <label class="font-bold text-slate-700">نقاط كل مهمة:</label>
-                <input id="bulkTasksPoints" type="number" min="0" value="5" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold" />
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                  <label class="font-bold text-slate-700">المجموعة:</label>
+                  <select id="bulkTasksGroupSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold"></select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="font-bold text-slate-700">نقاط كل مهمة:</label>
+                  <input id="bulkTasksPoints" type="number" min="0" value="5" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold" />
+                </div>
+                <label class="flex items-center gap-1 font-bold text-slate-700 cursor-pointer">
+                  <input id="bulkTasksAllowQty" type="checkbox" class="accent-emerald-800" />
+                  <span>زيادة العدد</span>
+                </label>
               </div>
               <button id="btnImportBulkTasks" type="button" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold">تحويل إلى مهام</button>
             </div>
           </div>
 
+          <!-- فلتر مجموعات المهام في لوحة الأستاذ -->
+          <div class="flex flex-wrap items-center gap-2" id="teacherTaskGroupFilterBar"></div>
           <div id="tasksListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
@@ -560,7 +613,10 @@
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
-          <h2 class="text-sm font-extrabold text-emerald-950">مهامك اليومية</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-emerald-950">مهامك اليومية</h2>
+            <div id="studentTaskGroupFilterBar" class="flex flex-wrap gap-1.5"></div>
+          </div>
           <div id="studentTasksList" class="space-y-2.5"></div>
         </div>
 
@@ -688,15 +744,25 @@
         }
       ],
       records: [],
+      taskGroups: [
+        { id: 'tg-1', name: 'مهام يومية', sortOrder: 0 },
+        { id: 'tg-2', name: 'القرآن والمراجعة', sortOrder: 1 }
+      ],
       tasks: [
         {
           id: 'task-1',
+          groupId: 'tg-1',
           title: 'قراءة الورد اليومي (صفحتان)',
           details: 'قراءة متأنية مع التركيز على التجويد',
           points: 5,
+          allowQuantity: false,
+          maxQuantity: null,
+          hasVariants: false,
+          variants: [],
           audience: 'all',
           targetStudentIds: [],
-          completedBy: []
+          completedBy: [],
+          completions: {}
         }
       ],
       goals: [
@@ -726,6 +792,8 @@
     let pendingConfirm = null;
     let pendingEditSave = null;
     let isRemoteUpdating = false;
+    let teacherTaskGroupFilter = 'ALL';
+    let studentTaskGroupFilter = 'ALL';
     let lastCloudSnapshot = '';
     let cloudStream = null;
     let cloudSaveTimer = null;
@@ -743,7 +811,18 @@
       merged.users = Array.isArray(p.users) ? p.users : base.users;
       merged.subjects = Array.isArray(p.subjects) ? p.subjects : base.subjects;
       merged.records = Array.isArray(p.records) ? p.records : [];
-      merged.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+      merged.taskGroups = Array.isArray(p.taskGroups) ? p.taskGroups : base.taskGroups;
+      merged.tasks = Array.isArray(p.tasks) ? p.tasks.map(t => ({
+        ...t,
+        groupId: t.groupId || null,
+        points: Number(t.points) || 0,
+        allowQuantity: Boolean(t.allowQuantity),
+        maxQuantity: t.maxQuantity ? Number(t.maxQuantity) : null,
+        hasVariants: Boolean(t.hasVariants),
+        variants: Array.isArray(t.variants) ? t.variants : [],
+        completedBy: Array.isArray(t.completedBy) ? t.completedBy : [],
+        completions: (t.completions && typeof t.completions === 'object') ? t.completions : {}
+      })) : [];
       merged.goals = Array.isArray(p.goals) ? p.goals : [];
       merged.checkpoints = p.checkpoints || {};
       merged.passedExams = p.passedExams || {};
@@ -981,6 +1060,45 @@
       return { done, target, pct };
     }
 
+    function getTaskGroupName(groupId) {
+      if (!groupId) return 'بدون مجموعة';
+      return (state.taskGroups || []).find(g => g.id === groupId)?.name || 'بدون مجموعة';
+    }
+    function getTaskUnitPoints(task, variantId) {
+      if (task.hasVariants && Array.isArray(task.variants) && task.variants.length > 0) {
+        const v = task.variants.find(x => x.id === variantId) || task.variants.find(x => x.isDefault) || task.variants[0];
+        return Number(v?.points) || 0;
+      }
+      return Number(task.points) || 0;
+    }
+    function getStudentTaskEntry(task, studentId) {
+      const comp = task.completions?.[studentId];
+      if (comp && typeof comp === 'object') {
+        const defVar = task.variants?.find(v => v.isDefault)?.id || task.variants?.[0]?.id || null;
+        const qty = task.allowQuantity ? Math.max(1, Number(comp.quantity) || 1) : 1;
+        const maxQ = task.maxQuantity ? Number(task.maxQuantity) : Infinity;
+        return {
+          done: Boolean(comp.done),
+          quantity: Math.min(qty, maxQ),
+          variantId: comp.variantId || defVar
+        };
+      }
+      const done = (task.completedBy || []).includes(studentId);
+      const defVar = task.variants?.find(v => v.isDefault)?.id || task.variants?.[0]?.id || null;
+      return { done, quantity: 1, variantId: defVar };
+    }
+    function calcStudentTaskPoints(task, studentId) {
+      const entry = getStudentTaskEntry(task, studentId);
+      if (!entry.done) return 0;
+      const unit = getTaskUnitPoints(task, entry.variantId);
+      const qty = task.allowQuantity ? Math.max(1, Number(entry.quantity) || 1) : 1;
+      return unit * qty;
+    }
+    function getTaskCountForStudent(task, studentId) {
+      const entry = getStudentTaskEntry(task, studentId);
+      return entry.done ? (task.allowQuantity ? entry.quantity : 1) : 0;
+    }
+
     function calcStudentPoints(studentId) {
       const cfg = state.pointsConfig || { perSubjectPage: {}, perAttendance: 5, perExamPass: 20 };
       let recitePts = 0;
@@ -991,7 +1109,7 @@
 
       let taskPts = 0;
       state.tasks.forEach(t => {
-        if ((t.completedBy || []).includes(studentId)) taskPts += Number(t.points) || 0;
+        taskPts += calcStudentTaskPoints(t, studentId);
       });
 
       let attPts = 0;
@@ -1356,7 +1474,92 @@
       }));
     }
 
+    function renderTaskVariantBuilderRows(rowsData = null) {
+      const wrap = document.getElementById('taskVariantsRows');
+      if (!wrap) return;
+      const rows = rowsData || [
+        { id: uid('var'), label: 'مكتملة حسب المطلوب', points: 10, isDefault: true },
+        { id: uid('var'), label: 'متأخرة / ناقصة', points: 5, isDefault: false }
+      ];
+      wrap.innerHTML = rows.map((r, i) => `
+        <div class="flex flex-wrap items-center gap-2 task-var-row" data-var-id="${esc(r.id || uid('var'))}">
+          <input type="text" value="${esc(r.label)}" placeholder="اسم الحالة (مثال: ممتاز / تأخير)" class="var-label flex-1 min-w-[140px] px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white" />
+          <input type="number" value="${Number(r.points) || 0}" placeholder="النقاط" class="var-pts w-20 px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-center font-bold" />
+          <label class="flex items-center gap-1 text-[11px] font-bold text-slate-600 cursor-pointer">
+            <input type="radio" name="newTaskDefaultVar" ${r.isDefault ? 'checked' : ''} class="var-def accent-emerald-800" />
+            <span>افتراضي</span>
+          </label>
+          ${rows.length > 1 ? `<button type="button" class="var-del text-rose-600 text-xs font-bold px-1.5">×</button>` : ''}
+        </div>
+      `).join('');
+      wrap.querySelectorAll('.var-del').forEach(btn => btn.addEventListener('click', () => {
+        const current = readTaskVariantBuilderRows();
+        const idx = Array.from(wrap.querySelectorAll('.task-var-row')).indexOf(btn.closest('.task-var-row'));
+        current.splice(idx, 1);
+        renderTaskVariantBuilderRows(current);
+      }));
+    }
+
+    function readTaskVariantBuilderRows() {
+      const wrap = document.getElementById('taskVariantsRows');
+      if (!wrap) return [];
+      const rows = Array.from(wrap.querySelectorAll('.task-var-row')).map((el, idx) => ({
+        id: el.getAttribute('data-var-id') || uid('var'),
+        label: el.querySelector('.var-label').value.trim() || `خيار ${idx + 1}`,
+        points: Number(el.querySelector('.var-pts').value) || 0,
+        isDefault: Boolean(el.querySelector('.var-def')?.checked)
+      }));
+      if (rows.length > 0 && !rows.some(r => r.isDefault)) rows[0].isDefault = true;
+      return rows;
+    }
+
     function renderTasksManage() {
+      const groups = state.taskGroups || [];
+      const chipsWrap = document.getElementById('taskGroupsChips');
+      chipsWrap.innerHTML = groups.length === 0
+        ? `<span class="text-xs text-slate-400">لا توجد مجموعات بعد.</span>`
+        : groups.map(g => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">
+            ${esc(g.name)}
+            <button type="button" data-edit-tgroup="${esc(g.id)}" class="text-emerald-700 hover:text-emerald-950">✎</button>
+            <button type="button" data-del-tgroup="${esc(g.id)}" class="text-rose-600 hover:text-rose-800 font-extrabold">×</button>
+          </span>
+        `).join('');
+      chipsWrap.querySelectorAll('[data-edit-tgroup]').forEach(b => b.addEventListener('click', () => {
+        const g = groups.find(x => x.id === b.getAttribute('data-edit-tgroup'));
+        if (!g) return;
+        openEditModal('تعديل مجموعة المهام', [
+          { name: 'name', label: 'اسم المجموعة', value: g.name, required: true }
+        ], (vals) => {
+          g.name = vals.name.trim() || g.name;
+          saveState(); renderTeacherAll(); toast('تم تعديل المجموعة');
+        });
+      }));
+      chipsWrap.querySelectorAll('[data-del-tgroup]').forEach(b => b.addEventListener('click', () => {
+        const gid = b.getAttribute('data-del-tgroup');
+        askConfirm('حذف هذه المجموعة؟ (ستبقى المهام تحت "بدون مجموعة")', () => {
+          state.taskGroups = state.taskGroups.filter(x => x.id !== gid);
+          state.tasks.forEach(t => { if (t.groupId === gid) t.groupId = null; });
+          if (teacherTaskGroupFilter === gid) teacherTaskGroupFilter = 'ALL';
+          saveState(); renderTeacherAll(); toast('تم حذف المجموعة');
+        });
+      }));
+
+      const groupOpts = `<option value="">بدون مجموعة</option>` + groups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+      const taskGroupSel = document.getElementById('taskGroupSelect');
+      const prevTaskGroup = taskGroupSel.value;
+      taskGroupSel.innerHTML = groupOpts;
+      if (groups.some(g => g.id === prevTaskGroup)) taskGroupSel.value = prevTaskGroup;
+
+      const bulkGroupSel = document.getElementById('bulkTasksGroupSelect');
+      const prevBulkGroup = bulkGroupSel.value;
+      bulkGroupSel.innerHTML = groupOpts;
+      if (groups.some(g => g.id === prevBulkGroup)) bulkGroupSel.value = prevBulkGroup;
+
+      if (!document.getElementById('taskVariantsRows').children.length) {
+        renderTaskVariantBuilderRows();
+      }
+
       const picker = document.getElementById('taskStudentsPicker');
       picker.innerHTML = getStudents().map(s => `
         <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer">
@@ -1365,13 +1568,36 @@
         </label>
       `).join('');
 
+      const filterBar = document.getElementById('teacherTaskGroupFilterBar');
+      filterBar.innerHTML = [
+        { id: 'ALL', name: 'الكل' },
+        ...groups.map(g => ({ id: g.id, name: g.name })),
+        { id: 'NONE', name: 'بدون مجموعة' }
+      ].map(item => `
+        <button type="button" data-t-filter="${esc(item.id)}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${teacherTaskGroupFilter === item.id ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${esc(item.name)}</button>
+      `).join('');
+      filterBar.querySelectorAll('[data-t-filter]').forEach(btn => btn.addEventListener('click', () => {
+        teacherTaskGroupFilter = btn.getAttribute('data-t-filter');
+        renderTasksManage();
+      }));
+
+      const visibleTasks = state.tasks.filter(t => {
+        if (teacherTaskGroupFilter === 'ALL') return true;
+        if (teacherTaskGroupFilter === 'NONE') return !t.groupId;
+        return t.groupId === teacherTaskGroupFilter;
+      });
+
       const grid = document.getElementById('tasksListGrid');
-      if (state.tasks.length === 0) {
-        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200">لا توجد مهام يومية.</div>`;
+      if (visibleTasks.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-200">لا توجد مهام في هذه المجموعة.</div>`;
         return;
       }
-      grid.innerHTML = state.tasks.map(t => {
+      grid.innerHTML = visibleTasks.map(t => {
         const who = t.audience === 'all' ? 'للجميع' : (t.targetStudentIds || []).map(id => getUser(id)?.name || '').filter(Boolean).join('، ');
+        const doneCount = (t.completedBy || []).length;
+        const variantsHtml = (t.hasVariants && Array.isArray(t.variants) && t.variants.length)
+          ? `<div class="flex flex-wrap gap-1.5 text-[11px]">${t.variants.map(v => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold">${esc(v.label)}: ${Number(v.points) || 0} ن</span>`).join('')}</div>`
+          : '';
         return `
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
             <div class="flex items-start justify-between gap-2">
@@ -1382,29 +1608,57 @@
               </div>
             </div>
             ${t.details ? `<p class="text-xs text-slate-500">${esc(t.details)}</p>` : ''}
+            ${variantsHtml}
             <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+              <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800">${esc(getTaskGroupName(t.groupId))}</span>
               <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">${esc(who)}</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">${Number(t.points) || 0} نقطة</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">أنجزها: ${(t.completedBy || []).length}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">${t.hasVariants ? 'حسب الحالة' : (Number(t.points) || 0) + ' نقطة'}</span>
+              ${t.allowQuantity ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800">زيادة العدد${t.maxQuantity ? ' (حد ' + t.maxQuantity + ')' : ''}</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">أنجزها: ${doneCount}</span>
             </div>
           </div>
         `;
       }).join('');
+
       grid.querySelectorAll('[data-edit-task]').forEach(b => b.addEventListener('click', () => {
         const t = state.tasks.find(x => x.id === b.getAttribute('data-edit-task'));
         if (!t) return;
+        const groupOptions = [{ value: '', label: 'بدون مجموعة' }, ...groups.map(g => ({ value: g.id, label: g.name }))];
+        const variantsSummary = (t.variants || []).map(v => `${v.label}:${v.points}`).join(' | ');
         openEditModal('تعديل المهمة', [
           { name: 'title', label: 'عنوان المهمة', value: t.title, required: true },
+          { name: 'groupId', label: 'المجموعة', type: 'select', value: t.groupId || '', options: groupOptions },
           { name: 'details', label: 'تفاصيل', value: t.details || '' },
-          { name: 'points', label: 'النقاط', type: 'number', min: 0, value: t.points ?? 0 },
+          { name: 'points', label: 'نقاط المرة الواحدة', type: 'number', value: t.points ?? 0 },
+          {
+            name: 'allowQuantity', label: 'تفعيل زيادة العدد', type: 'select', value: t.allowQuantity ? '1' : '0',
+            options: [{ value: '0', label: 'لا' }, { value: '1', label: 'نعم' }]
+          },
+          { name: 'maxQuantity', label: 'الحد الأقصى للعدد (اتركه فارغاً لبلا حد)', type: 'number', min: 1, value: t.maxQuantity || '' },
+          {
+            name: 'hasVariants', label: 'تفعيل خيارات بقلب المهمة', type: 'select', value: t.hasVariants ? '1' : '0',
+            options: [{ value: '0', label: 'لا' }, { value: '1', label: 'نعم' }]
+          },
+          { name: 'variantsText', label: 'الخيارات (مثال: ممتاز:10 | تأخير:5)', value: variantsSummary },
           {
             name: 'audience', label: 'الجمهور', type: 'select', value: t.audience || 'all',
             options: [{ value: 'all', label: 'للجميع' }, { value: 'specific', label: 'طلاب محددين' }]
           }
         ], (vals) => {
           t.title = vals.title.trim() || t.title;
+          t.groupId = vals.groupId || null;
           t.details = vals.details.trim();
-          t.points = Math.max(0, Number(vals.points) || 0);
+          t.points = Number(vals.points) || 0;
+          t.allowQuantity = vals.allowQuantity === '1';
+          t.maxQuantity = vals.maxQuantity ? Math.max(1, Number(vals.maxQuantity)) : null;
+          t.hasVariants = vals.hasVariants === '1';
+          if (t.hasVariants && vals.variantsText.trim()) {
+            const parsed = vals.variantsText.split('|').map((part, idx) => {
+              const [lbl, pts] = part.split(':');
+              return { id: t.variants?.[idx]?.id || uid('var'), label: (lbl || '').trim() || `خيار ${idx + 1}`, points: Number(pts) || 0, isDefault: idx === 0 };
+            });
+            t.variants = parsed;
+          }
           t.audience = vals.audience;
           saveState(); renderTeacherAll(); toast('تم تعديل المهمة');
         });
@@ -1872,32 +2126,110 @@
         `;
       }).join('');
 
-      const myTasks = state.tasks.filter(t => t.audience === 'all' || (t.targetStudentIds || []).includes(sid));
+      const myTasksAll = state.tasks.filter(t => t.audience === 'all' || (t.targetStudentIds || []).includes(sid));
+      const groups = state.taskGroups || [];
+      const stuFilterBar = document.getElementById('studentTaskGroupFilterBar');
+      stuFilterBar.innerHTML = [
+        { id: 'ALL', name: 'الكل' },
+        ...groups.map(g => ({ id: g.id, name: g.name })),
+        { id: 'NONE', name: 'بدون مجموعة' }
+      ].map(item => `
+        <button type="button" data-s-filter="${esc(item.id)}" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${studentTaskGroupFilter === item.id ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${esc(item.name)}</button>
+      `).join('');
+      stuFilterBar.querySelectorAll('[data-s-filter]').forEach(btn => btn.addEventListener('click', () => {
+        studentTaskGroupFilter = btn.getAttribute('data-s-filter');
+        renderStudentView();
+      }));
+
+      const myTasks = myTasksAll.filter(t => {
+        if (studentTaskGroupFilter === 'ALL') return true;
+        if (studentTaskGroupFilter === 'NONE') return !t.groupId;
+        return t.groupId === studentTaskGroupFilter;
+      });
+
       const tWrap = document.getElementById('studentTasksList');
       tWrap.innerHTML = myTasks.length === 0
-        ? `<p class="text-xs text-slate-400">لا توجد مهام يومية حالياً.</p>`
+        ? `<p class="text-xs text-slate-400">لا توجد مهام في هذه المجموعة.</p>`
         : myTasks.map(t => {
-          const done = (t.completedBy || []).includes(sid);
+          const entry = getStudentTaskEntry(t, sid);
+          const done = entry.done;
+          const unitPts = getTaskUnitPoints(t, entry.variantId);
+          const totalTaskPts = done ? unitPts * (t.allowQuantity ? entry.quantity : 1) : 0;
+          const badgeLabel = done ? `${totalTaskPts} ن` : (t.hasVariants ? 'حسب الحالة' : `${Number(t.points) || 0} ن`);
+
+          const variantsBlock = (done && t.hasVariants && Array.isArray(t.variants) && t.variants.length)
+            ? `<div class="flex flex-wrap gap-2 pr-6 pt-1 text-xs">${t.variants.map(v => `
+                <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border cursor-pointer ${entry.variantId === v.id ? 'bg-emerald-100/70 border-emerald-400 text-emerald-950 font-bold' : 'bg-white border-slate-200 text-slate-700'}">
+                  <input type="radio" name="stu-var-${esc(t.id)}" data-stu-var-task="${esc(t.id)}" data-var-id="${esc(v.id)}" ${entry.variantId === v.id ? 'checked' : ''} class="accent-emerald-800" />
+                  <span>${esc(v.label)} (${Number(v.points) || 0} ن)</span>
+                </label>
+              `).join('')}</div>`
+            : '';
+
+          const qtyBlock = (done && t.allowQuantity)
+            ? `<div class="flex flex-wrap items-center gap-2 pr-6 pt-1 text-xs">
+                <span class="font-bold text-slate-700">عدد المرات:</span>
+                <button type="button" data-qty-dec="${esc(t.id)}" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold hover:bg-slate-100">-</button>
+                <input type="number" min="1" ${t.maxQuantity ? `max="${t.maxQuantity}"` : ''} value="${entry.quantity}" data-qty-inp="${esc(t.id)}" class="w-16 text-center py-1 rounded-lg border border-slate-300 bg-white font-bold" />
+                <button type="button" data-qty-inc="${esc(t.id)}" class="w-7 h-7 rounded-lg border border-slate-300 bg-white font-bold hover:bg-slate-100">+</button>
+                <span class="text-slate-600">× ${unitPts} = <b class="text-emerald-900">${totalTaskPts} نقطة</b></span>
+              </div>`
+            : '';
+
           return `
-            <label class="flex items-start justify-between gap-3 p-3 rounded-2xl border cursor-pointer transition ${done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
-              <div class="flex items-start gap-2.5">
-                <input type="checkbox" data-stu-task="${esc(t.id)}" ${done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-800 rounded" />
-                <div>
-                  <p class="font-bold text-sm ${done ? 'line-through text-emerald-900/60' : 'text-slate-800'}">${esc(t.title)}</p>
-                  ${t.details ? `<p class="text-xs text-slate-500">${esc(t.details)}</p>` : ''}
-                </div>
+            <div class="p-3 rounded-2xl border transition space-y-1.5 ${done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200'}">
+              <div class="flex items-start justify-between gap-3">
+                <label class="flex items-start gap-2.5 cursor-pointer flex-1">
+                  <input type="checkbox" data-stu-task="${esc(t.id)}" ${done ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-emerald-800 rounded" />
+                  <div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <p class="font-bold text-sm ${done ? 'line-through text-emerald-900/60' : 'text-slate-800'}">${esc(t.title)}</p>
+                      <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${esc(getTaskGroupName(t.groupId))}</span>
+                    </div>
+                    ${t.details ? `<p class="text-xs text-slate-500">${esc(t.details)}</p>` : ''}
+                  </div>
+                </label>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold shrink-0">${badgeLabel}</span>
               </div>
-              <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-bold shrink-0">${Number(t.points) || 0} ن</span>
-            </label>
+              ${variantsBlock}
+              ${qtyBlock}
+            </div>
           `;
         }).join('');
-      tWrap.querySelectorAll('[data-stu-task]').forEach(cb => cb.addEventListener('change', () => {
-        const t = state.tasks.find(x => x.id === cb.getAttribute('data-stu-task'));
+
+      function mutateTaskCompletion(taskId, mutator) {
+        const t = state.tasks.find(x => x.id === taskId);
         if (!t) return;
         if (!Array.isArray(t.completedBy)) t.completedBy = [];
-        if (cb.checked) { if (!t.completedBy.includes(sid)) t.completedBy.push(sid); }
+        if (!t.completions || typeof t.completions !== 'object') t.completions = {};
+        const cur = getStudentTaskEntry(t, sid);
+        const next = mutator(cur, t);
+        t.completions[sid] = next;
+        if (next.done) { if (!t.completedBy.includes(sid)) t.completedBy.push(sid); }
         else t.completedBy = t.completedBy.filter(x => x !== sid);
         saveState(); renderStudentView();
+      }
+
+      tWrap.querySelectorAll('[data-stu-task]').forEach(cb => cb.addEventListener('change', () => {
+        mutateTaskCompletion(cb.getAttribute('data-stu-task'), (cur) => ({ ...cur, done: cb.checked }));
+      }));
+      tWrap.querySelectorAll('[data-stu-var-task]').forEach(r => r.addEventListener('change', () => {
+        mutateTaskCompletion(r.getAttribute('data-stu-var-task'), (cur) => ({ ...cur, done: true, variantId: r.getAttribute('data-var-id') }));
+      }));
+      tWrap.querySelectorAll('[data-qty-dec]').forEach(b => b.addEventListener('click', () => {
+        mutateTaskCompletion(b.getAttribute('data-qty-dec'), (cur) => ({ ...cur, done: true, quantity: Math.max(1, cur.quantity - 1) }));
+      }));
+      tWrap.querySelectorAll('[data-qty-inc]').forEach(b => b.addEventListener('click', () => {
+        mutateTaskCompletion(b.getAttribute('data-qty-inc'), (cur, t) => {
+          const maxQ = t.maxQuantity ? Number(t.maxQuantity) : Infinity;
+          return { ...cur, done: true, quantity: Math.min(maxQ, cur.quantity + 1) };
+        });
+      }));
+      tWrap.querySelectorAll('[data-qty-inp]').forEach(inp => inp.addEventListener('change', () => {
+        mutateTaskCompletion(inp.getAttribute('data-qty-inp'), (cur, t) => {
+          const maxQ = t.maxQuantity ? Number(t.maxQuantity) : Infinity;
+          return { ...cur, done: true, quantity: Math.min(maxQ, Math.max(1, Number(inp.value) || 1)) };
+        });
       }));
 
       const tbody = document.getElementById('studentRecordsBody');
@@ -2044,21 +2376,57 @@
       document.getElementById('taskStudentsPicker').classList.toggle('hidden', r.value !== 'specific' || !r.checked);
     }));
 
+    document.getElementById('addTaskGroupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const inp = document.getElementById('newTaskGroupName');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!Array.isArray(state.taskGroups)) state.taskGroups = [];
+      state.taskGroups.push({ id: uid('tg'), name, sortOrder: state.taskGroups.length });
+      inp.value = '';
+      saveState(); renderTeacherAll(); toast('تمت إضافة المجموعة');
+    });
+
+    document.getElementById('taskAllowQuantity').addEventListener('change', e => {
+      document.getElementById('taskMaxQtyWrap').classList.toggle('hidden', !e.target.checked);
+    });
+    document.getElementById('taskHasVariants').addEventListener('change', e => {
+      document.getElementById('taskVariantsBuilder').classList.toggle('hidden', !e.target.checked);
+      if (e.target.checked && !document.getElementById('taskVariantsRows').children.length) {
+        renderTaskVariantBuilderRows();
+      }
+    });
+    document.getElementById('btnAddTaskVariantRow').addEventListener('click', () => {
+      const current = readTaskVariantBuilderRows();
+      current.push({ id: uid('var'), label: '', points: 0, isDefault: false });
+      renderTaskVariantBuilderRows(current);
+    });
+
     document.getElementById('addTaskForm').addEventListener('submit', e => {
       e.preventDefault();
       const title = document.getElementById('taskTitle').value.trim();
+      const groupId = document.getElementById('taskGroupSelect').value || null;
+      const allowQuantity = document.getElementById('taskAllowQuantity').checked;
+      const maxQtyRaw = Number(document.getElementById('taskMaxQuantity').value);
+      const maxQuantity = allowQuantity && maxQtyRaw >= 1 ? maxQtyRaw : null;
+      const hasVariants = document.getElementById('taskHasVariants').checked;
+      const variants = hasVariants ? readTaskVariantBuilderRows() : [];
       const audience = document.querySelector('input[name="taskAudience"]:checked').value;
       const targetStudentIds = audience === 'specific'
         ? Array.from(document.querySelectorAll('.task-stu-cb:checked')).map(c => c.value) : [];
       if (audience === 'specific' && targetStudentIds.length === 0) return toast('اختر طالباً على الأقل', 'err');
       state.tasks.unshift({
-        id: uid('task'), title,
+        id: uid('task'), groupId, title,
         details: document.getElementById('taskDetails').value.trim(),
-        points: Math.max(0, Number(document.getElementById('taskPoints').value) || 0),
-        audience, targetStudentIds, completedBy: []
+        points: Number(document.getElementById('taskPoints').value) || 0,
+        allowQuantity, maxQuantity, hasVariants, variants,
+        audience, targetStudentIds, completedBy: [], completions: {}
       });
       document.getElementById('addTaskForm').reset();
       document.getElementById('taskPoints').value = 5;
+      document.getElementById('taskMaxQtyWrap').classList.add('hidden');
+      document.getElementById('taskVariantsBuilder').classList.add('hidden');
+      renderTaskVariantBuilderRows();
       document.getElementById('taskStudentsPicker').classList.add('hidden');
       saveState(); renderTeacherAll(); toast('تمت إضافة المهمة');
     });
@@ -2067,14 +2435,18 @@
       const raw = document.getElementById('bulkTasksTextarea').value;
       const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
       if (lines.length === 0) return toast('الصق مهمة واحدة على الأقل', 'err');
-      const pts = Math.max(0, Number(document.getElementById('bulkTasksPoints').value) || 0);
+      const pts = Number(document.getElementById('bulkTasksPoints').value) || 0;
+      const groupId = document.getElementById('bulkTasksGroupSelect').value || null;
+      const allowQuantity = document.getElementById('bulkTasksAllowQty').checked;
       lines.reverse().forEach(title => {
         state.tasks.unshift({
-          id: uid('task'), title, details: '', points: pts,
-          audience: 'all', targetStudentIds: [], completedBy: []
+          id: uid('task'), groupId, title, details: '', points: pts,
+          allowQuantity, maxQuantity: null, hasVariants: false, variants: [],
+          audience: 'all', targetStudentIds: [], completedBy: [], completions: {}
         });
       });
       document.getElementById('bulkTasksTextarea').value = '';
+      document.getElementById('bulkTasksAllowQty').checked = false;
       saveState(); renderTeacherAll(); toast(`تمت إضافة ${lines.length} مهام`);
     });
 

@@ -33,6 +33,21 @@
       from { transform: translateY(12px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
+    .welcome-banner {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #115e59 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-banner::after {
+      content: "✦";
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 28px;
+      color: rgba(253, 230, 138, 0.35);
+      pointer-events: none;
+    }
     @media print {
       header, nav, .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -56,7 +71,6 @@
         <p class="text-xs text-slate-500">تسجيل الدخول</p>
       </div>
 
-      <!-- Simple role switch -->
       <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
         <button type="button" data-login-role="teacher" class="login-role-btn py-2 rounded-lg text-sm font-bold transition bg-white text-emerald-900 shadow-sm">أستاذ</button>
         <button type="button" data-login-role="student" class="login-role-btn py-2 rounded-lg text-sm font-bold transition text-slate-500">طالب</button>
@@ -124,6 +138,15 @@
           <button type="button" data-t-tab="users" class="t-tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">المستخدمون</button>
           <button type="button" data-t-tab="reports" class="t-tab-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">التقارير</button>
         </nav>
+
+        <!-- عبارة ترحيبية لصفحة الطالب (قابلة للتعديل السريع من صفحة الأستاذ) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div class="flex-1">
+            <label class="block text-[11px] font-bold text-emerald-900 mb-1">عبارة ترحيبية تظهر أول شيء في صفحة الطالب</label>
+            <input id="welcomeMessageInput" type="text" placeholder="مثال: بارك الله في همتك، اجعل وردك اليومي نوراً لقلبك ✦" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-700/25" />
+          </div>
+          <button id="btnSaveWelcomeMessage" type="button" class="sm:mt-5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shrink-0">حفظ العبارة</button>
+        </div>
 
         <!-- TAB 1: التسميع -->
         <section id="t-tab-recite" class="t-tab-panel space-y-5">
@@ -274,6 +297,23 @@
               </div>
             </form>
           </div>
+
+          <!-- لصق جماعي للمهام -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-extrabold text-emerald-950">لصق جماعي للمهام</h2>
+              <span class="text-xs text-slate-500">كل سطر يصبح مهمة مستقلة، ويمكنك تعديلها بعد الإضافة</span>
+            </div>
+            <textarea id="bulkTasksTextarea" rows="4" placeholder="مثال:&#10;قراءة صفحتين من الورد اليومي&#10;مراجعة الوجه الأول من سورة البقرة&#10;الاستماع لتلاوة الشيخ" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-700/25"></textarea>
+            <div class="flex flex-wrap gap-3 items-center justify-between text-xs">
+              <div class="flex items-center gap-2">
+                <label class="font-bold text-slate-700">نقاط كل مهمة:</label>
+                <input id="bulkTasksPoints" type="number" min="0" value="5" class="w-20 px-2.5 py-1.5 rounded-lg border border-slate-300 font-bold" />
+              </div>
+              <button id="btnImportBulkTasks" type="button" class="px-5 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold">تحويل إلى مهام</button>
+            </div>
+          </div>
+
           <div id="tasksListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
@@ -319,6 +359,37 @@
                   <input id="goalTarget" type="number" min="1" value="5" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
                 </div>
               </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">يوم البداية</label>
+                  <input id="goalStartDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">وقت البداية</label>
+                  <input id="goalStartTime" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">يوم النهاية</label>
+                  <input id="goalEndDate" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">وقت النهاية</label>
+                  <input id="goalEndTime" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">الجائزة</label>
+                  <input id="goalReward" type="text" placeholder="مثال: شهادة تقدير أو 50 نقطة إضافية" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">العقوبة</label>
+                  <input id="goalPenalty" type="text" placeholder="مثال: تسميع إضافي أو خصم نقاط" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+              </div>
+
               <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
                 <div class="flex-1">
                   <label class="block text-xs font-bold text-slate-700 mb-1">اسم الهدف (اختياري)</label>
@@ -435,6 +506,14 @@
 
       <!-- ============ STUDENT VIEW ============ -->
       <div id="studentView" class="hidden space-y-5">
+        <!-- العبارة الترحيبية أول شيء -->
+        <div id="studentWelcomeBanner" class="welcome-banner rounded-3xl px-5 py-4 text-white shadow-sm flex items-center justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold text-amber-200">رسالة الأستاذ</p>
+            <p id="studentWelcomeText" class="text-sm sm:text-base font-extrabold leading-relaxed mt-0.5"></p>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col items-center justify-center text-center space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950">تقدمك في الهدف</h2>
@@ -449,6 +528,7 @@
               </div>
             </div>
             <p id="studentGoalTitle" class="text-xs font-bold text-slate-700"></p>
+            <div id="studentGoalMeta" class="w-full text-right text-xs bg-slate-50 rounded-2xl p-3 border border-slate-200 space-y-1"></div>
           </div>
 
           <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-3">
@@ -467,6 +547,11 @@
             </div>
             <div id="studentAbsenceDates" class="flex flex-wrap gap-1.5 text-xs"></div>
           </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
+          <h2 class="text-sm font-extrabold text-emerald-950">أهدافك وتفاصيلها</h2>
+          <div id="studentGoalsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
@@ -503,6 +588,23 @@
       </div>
 
     </main>
+  </div>
+
+  <!-- Generic Edit Modal -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden modal-backdrop items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-emerald-900 text-white flex items-center justify-between">
+        <h3 id="editModalTitle" class="font-bold text-sm">تعديل</h3>
+        <button id="btnCloseEditModal" type="button" class="text-white/80 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <form id="editModalForm" class="p-5 space-y-3 text-sm">
+        <div id="editModalFields" class="space-y-3"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelEditModal" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Checkpoint Modal -->
@@ -551,12 +653,12 @@
     const STATE_KEY = 'nahda_platform_v3';
     const SESSION_KEY = 'nahda_session_v3';
 
-    // Firebase Realtime Database (مزامنة سحابية مجانية بين اللابتوب والموبايل)
     const FIREBASE_DB_URL = 'https://nahda-c0f50-default-rtdb.firebaseio.com';
     const FIREBASE_NODE_URL = `${FIREBASE_DB_URL}/nahda.json`;
 
     const DEFAULT_STATE = {
       logoDataUrl: '',
+      welcomeMessage: 'أهلاً بك في منصة نهضة، نسأل الله لك فتحاً وبركة في حفظك ✦',
       recitationTypes: ['حفظ جديد', 'مراجعة قريبة', 'مراجعة بعيدة', 'سبر'],
       pointsConfig: {
         perSubjectPage: { 'sub-1': 10, 'sub-2': 8, 'sub-3': 6 },
@@ -604,7 +706,13 @@
           studentId: 'all',
           subjectId: 'sub-1',
           subSubject: 'الجزء الأول',
-          targetPages: 5
+          targetPages: 5,
+          startDate: '',
+          startTime: '',
+          endDate: '',
+          endTime: '',
+          reward: '',
+          penalty: ''
         }
       ],
       checkpoints: {},
@@ -616,6 +724,7 @@
     let currentUser = loadSession();
     let loginRole = 'teacher';
     let pendingConfirm = null;
+    let pendingEditSave = null;
     let isRemoteUpdating = false;
     let lastCloudSnapshot = '';
     let cloudStream = null;
@@ -628,6 +737,7 @@
     function normalizeState(p) {
       const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
       const merged = { ...base, ...p };
+      merged.welcomeMessage = typeof p.welcomeMessage === 'string' ? p.welcomeMessage : base.welcomeMessage;
       merged.pointsConfig = { ...base.pointsConfig, ...(p.pointsConfig || {}) };
       merged.pointsConfig.perSubjectPage = { ...(base.pointsConfig.perSubjectPage || {}), ...(p.pointsConfig?.perSubjectPage || {}) };
       merged.users = Array.isArray(p.users) ? p.users : base.users;
@@ -720,7 +830,6 @@
         if (isValidState(data)) {
           applyCloudPayload(data);
         } else {
-          // أول تشغيل: ارفع الحالة الافتراضية إلى Firebase
           await pushCloudState();
         }
       } catch (e) {
@@ -796,6 +905,25 @@
     function closeConfirm() {
       pendingConfirm = null;
       const m = document.getElementById('confirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openEditModal(title, fields, onSave) {
+      document.getElementById('editModalTitle').textContent = title;
+      const wrap = document.getElementById('editModalFields');
+      wrap.innerHTML = fields.map(f => {
+        if (f.type === 'select') {
+          return `<div><label class="block text-xs font-bold text-slate-700 mb-1">${esc(f.label)}</label><select data-field="${esc(f.name)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">${f.options.map(o => `<option value="${esc(o.value)}" ${o.value === f.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div>`;
+        }
+        return `<div><label class="block text-xs font-bold text-slate-700 mb-1">${esc(f.label)}</label><input data-field="${esc(f.name)}" type="${f.type || 'text'}" ${f.min !== undefined ? `min="${f.min}"` : ''} ${f.required ? 'required' : ''} value="${esc(f.value ?? '')}" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>`;
+      }).join('');
+      pendingEditSave = onSave;
+      const m = document.getElementById('editModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeEditModal() {
+      pendingEditSave = null;
+      const m = document.getElementById('editModal');
       m.classList.add('hidden'); m.classList.remove('flex');
     }
 
@@ -890,6 +1018,13 @@
         }
       });
       return dates;
+    }
+
+    function formatGoalSchedule(g) {
+      const start = [g.startDate, g.startTime].filter(Boolean).join(' ');
+      const end = [g.endDate, g.endTime].filter(Boolean).join(' ');
+      if (!start && !end) return 'بدون توقيت محدد';
+      return `${start || '—'} ← ${end || '—'}`;
     }
 
     function applyLogo() {
@@ -1106,7 +1241,10 @@
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-emerald-950">${esc(sub.name)}</h3>
-              <button type="button" data-del-main="${esc(sub.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              <div class="flex items-center gap-2">
+                <button type="button" data-edit-main="${esc(sub.id)}" class="text-xs font-bold text-emerald-700 hover:underline">تعديل</button>
+                <button type="button" data-del-main="${esc(sub.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              </div>
             </div>
             <div class="space-y-1.5">
               ${list.length === 0 ? `<p class="text-xs text-slate-400">لا توجد مواد ثانوية</p>` : list.map((item, idx) => `
@@ -1117,6 +1255,7 @@
                     <span class="text-slate-400 font-normal">(${item.totalPages} ص)</span>
                   </div>
                   <div class="flex items-center gap-1">
+                    <button type="button" data-edit-sub="${esc(sub.id)}" data-idx="${idx}" class="px-1.5 py-0.5 rounded text-emerald-700 hover:bg-emerald-50 font-bold">تعديل</button>
                     <button type="button" data-move-sub="${esc(sub.id)}" data-idx="${idx}" data-dir="-1" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 ${idx === 0 ? 'opacity-30 pointer-events-none' : ''}">↑</button>
                     <button type="button" data-move-sub="${esc(sub.id)}" data-idx="${idx}" data-dir="1" class="px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 ${idx === list.length - 1 ? 'opacity-30 pointer-events-none' : ''}">↓</button>
                     <button type="button" data-del-sub="${esc(sub.id)}" data-idx="${idx}" class="px-1.5 py-0.5 rounded text-rose-600 hover:bg-rose-50 font-bold">×</button>
@@ -1133,6 +1272,31 @@
         `;
       }).join('');
 
+      grid.querySelectorAll('[data-edit-main]').forEach(b => b.addEventListener('click', () => {
+        const sub = getSubject(b.getAttribute('data-edit-main'));
+        if (!sub) return;
+        openEditModal('تعديل المادة الرئيسية', [
+          { name: 'name', label: 'اسم المادة', value: sub.name, required: true }
+        ], (vals) => {
+          sub.name = vals.name.trim() || sub.name;
+          saveState(); renderTeacherAll(); toast('تم التعديل');
+        });
+      }));
+      grid.querySelectorAll('[data-edit-sub]').forEach(b => b.addEventListener('click', () => {
+        const sub = getSubject(b.getAttribute('data-edit-sub'));
+        const idx = Number(b.getAttribute('data-idx'));
+        const arr = getSubList(sub);
+        const item = arr[idx];
+        if (!item) return;
+        openEditModal('تعديل المادة الثانوية', [
+          { name: 'name', label: 'الاسم', value: item.name, required: true },
+          { name: 'totalPages', label: 'عدد الصفحات', type: 'number', min: 1, value: item.totalPages, required: true }
+        ], (vals) => {
+          arr[idx] = { name: vals.name.trim() || item.name, totalPages: Math.max(1, Number(vals.totalPages) || item.totalPages) };
+          sub.subSubjects = arr;
+          saveState(); renderTeacherAll(); toast('تم التعديل');
+        });
+      }));
       grid.querySelectorAll('[data-del-main]').forEach(b => b.addEventListener('click', () => {
         if (state.subjects.length <= 1) return toast('يجب بقاء مادة واحدة على الأقل', 'err');
         askConfirm('حذف هذه المادة وموادها الثانوية؟', () => {
@@ -1172,9 +1336,19 @@
       typesWrap.innerHTML = state.recitationTypes.map((t, i) => `
         <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-900 text-xs font-bold">
           ${esc(t)}
+          <button type="button" data-edit-type="${i}" class="text-emerald-700 hover:text-emerald-900">✎</button>
           <button type="button" data-del-type="${i}" class="text-rose-500 hover:text-rose-700 font-extrabold">×</button>
         </span>
       `).join('');
+      typesWrap.querySelectorAll('[data-edit-type]').forEach(b => b.addEventListener('click', () => {
+        const i = Number(b.getAttribute('data-edit-type'));
+        openEditModal('تعديل نوع التسميع', [
+          { name: 'name', label: 'النوع', value: state.recitationTypes[i], required: true }
+        ], (vals) => {
+          if (vals.name.trim()) state.recitationTypes[i] = vals.name.trim();
+          saveState(); renderTeacherAll(); toast('تم التعديل');
+        });
+      }));
       typesWrap.querySelectorAll('[data-del-type]').forEach(b => b.addEventListener('click', () => {
         if (state.recitationTypes.length <= 1) return toast('يجب بقاء نوع واحد على الأقل', 'err');
         state.recitationTypes.splice(Number(b.getAttribute('data-del-type')), 1);
@@ -1202,7 +1376,10 @@
           <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-2">
             <div class="flex items-start justify-between gap-2">
               <h3 class="font-bold text-slate-800 text-sm">${esc(t.title)}</h3>
-              <button type="button" data-del-task="${esc(t.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-edit-task="${esc(t.id)}" class="text-xs font-bold text-emerald-700 hover:underline">تعديل</button>
+                <button type="button" data-del-task="${esc(t.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              </div>
             </div>
             ${t.details ? `<p class="text-xs text-slate-500">${esc(t.details)}</p>` : ''}
             <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
@@ -1213,6 +1390,25 @@
           </div>
         `;
       }).join('');
+      grid.querySelectorAll('[data-edit-task]').forEach(b => b.addEventListener('click', () => {
+        const t = state.tasks.find(x => x.id === b.getAttribute('data-edit-task'));
+        if (!t) return;
+        openEditModal('تعديل المهمة', [
+          { name: 'title', label: 'عنوان المهمة', value: t.title, required: true },
+          { name: 'details', label: 'تفاصيل', value: t.details || '' },
+          { name: 'points', label: 'النقاط', type: 'number', min: 0, value: t.points ?? 0 },
+          {
+            name: 'audience', label: 'الجمهور', type: 'select', value: t.audience || 'all',
+            options: [{ value: 'all', label: 'للجميع' }, { value: 'specific', label: 'طلاب محددين' }]
+          }
+        ], (vals) => {
+          t.title = vals.title.trim() || t.title;
+          t.details = vals.details.trim();
+          t.points = Math.max(0, Number(vals.points) || 0);
+          t.audience = vals.audience;
+          saveState(); renderTeacherAll(); toast('تم تعديل المهمة');
+        });
+      }));
       grid.querySelectorAll('[data-del-task]').forEach(b => b.addEventListener('click', () => {
         askConfirm('حذف هذه المهمة؟', () => {
           state.tasks = state.tasks.filter(t => t.id !== b.getAttribute('data-del-task'));
@@ -1305,7 +1501,15 @@
                 <h3 class="font-extrabold text-sm text-emerald-950">${esc(g.title)}</h3>
                 <p class="text-xs text-slate-500">${esc(who)} • ${esc(subName)}${g.subSubject ? ' / ' + esc(g.subSubject) : ''}</p>
               </div>
-              <button type="button" data-del-goal="${esc(g.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" data-edit-goal="${esc(g.id)}" class="text-xs font-bold text-emerald-700 hover:underline">تعديل</button>
+                <button type="button" data-del-goal="${esc(g.id)}" class="text-xs font-bold text-rose-600 hover:underline">حذف</button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-600 bg-slate-50 rounded-xl p-2.5 space-y-1">
+              <div><b>التوقيت:</b> ${esc(formatGoalSchedule(g))}</div>
+              <div><b>الجائزة:</b> ${esc(g.reward || '—')}</div>
+              <div><b>العقوبة:</b> ${esc(g.penalty || '—')}</div>
             </div>
             <div class="space-y-1">
               <div class="flex justify-between text-xs font-bold">
@@ -1319,6 +1523,30 @@
           </div>
         `;
       }).join('');
+      grid.querySelectorAll('[data-edit-goal]').forEach(b => b.addEventListener('click', () => {
+        const g = state.goals.find(x => x.id === b.getAttribute('data-edit-goal'));
+        if (!g) return;
+        openEditModal('تعديل الهدف', [
+          { name: 'title', label: 'اسم الهدف', value: g.title, required: true },
+          { name: 'targetPages', label: 'المطلوب (صفحات)', type: 'number', min: 1, value: g.targetPages, required: true },
+          { name: 'startDate', label: 'يوم البداية', type: 'date', value: g.startDate || '' },
+          { name: 'startTime', label: 'وقت البداية', type: 'time', value: g.startTime || '' },
+          { name: 'endDate', label: 'يوم النهاية', type: 'date', value: g.endDate || '' },
+          { name: 'endTime', label: 'وقت النهاية', type: 'time', value: g.endTime || '' },
+          { name: 'reward', label: 'الجائزة', value: g.reward || '' },
+          { name: 'penalty', label: 'العقوبة', value: g.penalty || '' }
+        ], (vals) => {
+          g.title = vals.title.trim() || g.title;
+          g.targetPages = Math.max(1, Number(vals.targetPages) || g.targetPages);
+          g.startDate = vals.startDate;
+          g.startTime = vals.startTime;
+          g.endDate = vals.endDate;
+          g.endTime = vals.endTime;
+          g.reward = vals.reward.trim();
+          g.penalty = vals.penalty.trim();
+          saveState(); renderTeacherAll(); toast('تم تعديل الهدف');
+        });
+      }));
       grid.querySelectorAll('[data-del-goal]').forEach(b => b.addEventListener('click', () => {
         askConfirm('حذف هذا الهدف؟', () => {
           state.goals = state.goals.filter(g => g.id !== b.getAttribute('data-del-goal'));
@@ -1385,6 +1613,7 @@
           <td class="py-3 px-4 font-mono text-xs">${esc(u.username)}</td>
           <td class="py-3 px-4 font-mono text-xs text-slate-500">${esc(u.password)}</td>
           <td class="py-3 px-4 text-center whitespace-nowrap space-x-2 space-x-reverse">
+            <button type="button" data-edit-user="${esc(u.id)}" class="text-xs font-bold text-emerald-700 hover:underline">تعديل</button>
             ${u.role === 'student' ? `<button type="button" data-open-cp="${esc(u.id)}" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg hover:bg-emerald-100">آخر تسميع</button>` : ''}
             ${u.id === currentUser.id
               ? `<span class="text-xs text-slate-400">الحالي</span>`
@@ -1393,6 +1622,26 @@
         </tr>
       `).join('');
 
+      tbody.querySelectorAll('[data-edit-user]').forEach(b => b.addEventListener('click', () => {
+        const u = getUser(b.getAttribute('data-edit-user'));
+        if (!u) return;
+        openEditModal('تعديل بيانات المستخدم', [
+          { name: 'name', label: 'الاسم', value: u.name, required: true },
+          { name: 'username', label: 'اسم المستخدم', value: u.username, required: true },
+          { name: 'password', label: 'كلمة المرور', value: u.password, required: true },
+          {
+            name: 'role', label: 'الدور', type: 'select', value: u.role,
+            options: [{ value: 'student', label: 'طالب' }, { value: 'teacher', label: 'أستاذ' }]
+          }
+        ], (vals) => {
+          u.name = vals.name.trim() || u.name;
+          u.username = vals.username.trim() || u.username;
+          u.password = vals.password.trim() || u.password;
+          u.role = vals.role;
+          refreshCurrentUserFromState();
+          saveState(); renderTeacherAll(); toast('تم تعديل المستخدم');
+        });
+      }));
       tbody.querySelectorAll('[data-open-cp]').forEach(b => b.addEventListener('click', () => openCheckpointModal(b.getAttribute('data-open-cp'))));
       tbody.querySelectorAll('[data-del-user]').forEach(b => b.addEventListener('click', () => {
         const id = b.getAttribute('data-del-user');
@@ -1500,7 +1749,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               ${myGoals.map(g => {
                 const prog = calcGoalProgress(g, sid);
-                return `<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs flex justify-between font-bold"><span>${esc(g.title)}</span><span class="text-emerald-800">${prog.done}/${prog.target} (${prog.pct}%)</span></div>`;
+                return `<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 text-xs space-y-1"><div class="flex justify-between font-bold"><span>${esc(g.title)}</span><span class="text-emerald-800">${prog.done}/${prog.target} (${prog.pct}%)</span></div><div class="text-slate-500">${esc(formatGoalSchedule(g))}</div></div>`;
               }).join('')}
             </div>
           </div>` : ''}
@@ -1528,6 +1777,7 @@
     }
 
     function renderTeacherAll() {
+      document.getElementById('welcomeMessageInput').value = state.welcomeMessage || '';
       populateRecSelects(true);
       renderTeacherRecords();
       renderSubjectsManage();
@@ -1543,21 +1793,56 @@
       const sid = currentUser.id;
       const myRecs = state.records.filter(r => r.studentId === sid).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
+      const welcomeBanner = document.getElementById('studentWelcomeBanner');
+      const welcomeText = document.getElementById('studentWelcomeText');
+      if (state.welcomeMessage && state.welcomeMessage.trim()) {
+        welcomeBanner.classList.remove('hidden');
+        welcomeText.textContent = state.welcomeMessage.trim();
+      } else {
+        welcomeBanner.classList.add('hidden');
+      }
+
+      const myGoals = state.goals.filter(g => g.studentId === sid || g.studentId === 'all');
       const goal = state.goals.find(g => g.studentId === sid) || state.goals.find(g => g.studentId === 'all') || null;
       const circ = 2 * Math.PI * 50;
       const circle = document.getElementById('studentDonutCircle');
+      const metaEl = document.getElementById('studentGoalMeta');
+
       if (goal) {
         const prog = calcGoalProgress(goal, sid);
         circle.style.strokeDashoffset = circ - (prog.pct / 100) * circ;
         document.getElementById('studentGoalFraction').textContent = `${prog.done}/${prog.target}`;
         document.getElementById('studentGoalPercent').textContent = `${prog.pct}%`;
         document.getElementById('studentGoalTitle').textContent = goal.title;
+        metaEl.innerHTML = `
+          <div><b>التوقيت:</b> ${esc(formatGoalSchedule(goal))}</div>
+          <div class="text-emerald-800"><b>الجائزة:</b> ${esc(goal.reward || '—')}</div>
+          <div class="text-rose-700"><b>العقوبة:</b> ${esc(goal.penalty || '—')}</div>
+        `;
       } else {
         circle.style.strokeDashoffset = circ;
         document.getElementById('studentGoalFraction').textContent = '0/0';
         document.getElementById('studentGoalPercent').textContent = '0%';
         document.getElementById('studentGoalTitle').textContent = 'لا يوجد هدف محدد بعد';
+        metaEl.innerHTML = '';
       }
+
+      document.getElementById('studentGoalsList').innerHTML = myGoals.length === 0
+        ? `<p class="text-xs text-slate-400">لا توجد أهداف مضافة حالياً.</p>`
+        : myGoals.map(g => {
+          const prog = calcGoalProgress(g, sid);
+          return `
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 text-xs space-y-1.5">
+              <div class="flex justify-between font-extrabold text-emerald-950">
+                <span>${esc(g.title)}</span>
+                <span>${prog.done}/${prog.target} (${prog.pct}%)</span>
+              </div>
+              <div class="text-slate-600"><b>التوقيت:</b> ${esc(formatGoalSchedule(g))}</div>
+              <div class="text-emerald-800"><b>الجائزة:</b> ${esc(g.reward || '—')}</div>
+              <div class="text-rose-700"><b>العقوبة:</b> ${esc(g.penalty || '—')}</div>
+            </div>
+          `;
+        }).join('');
 
       const pts = calcStudentPoints(sid);
       document.getElementById('studentTotalPoints').textContent = pts.total;
@@ -1667,6 +1952,12 @@
       renderAppShell();
     });
 
+    document.getElementById('btnSaveWelcomeMessage').addEventListener('click', () => {
+      state.welcomeMessage = document.getElementById('welcomeMessageInput').value.trim();
+      saveState();
+      toast('تم حفظ العبارة الترحيبية');
+    });
+
     document.getElementById('btnUploadLogo').addEventListener('click', () => document.getElementById('logoFileInput').click());
     document.getElementById('logoFileInput').addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f || currentUser?.role !== 'teacher') return;
@@ -1772,6 +2063,21 @@
       saveState(); renderTeacherAll(); toast('تمت إضافة المهمة');
     });
 
+    document.getElementById('btnImportBulkTasks').addEventListener('click', () => {
+      const raw = document.getElementById('bulkTasksTextarea').value;
+      const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      if (lines.length === 0) return toast('الصق مهمة واحدة على الأقل', 'err');
+      const pts = Math.max(0, Number(document.getElementById('bulkTasksPoints').value) || 0);
+      lines.reverse().forEach(title => {
+        state.tasks.unshift({
+          id: uid('task'), title, details: '', points: pts,
+          audience: 'all', targetStudentIds: [], completedBy: []
+        });
+      });
+      document.getElementById('bulkTasksTextarea').value = '';
+      saveState(); renderTeacherAll(); toast(`تمت إضافة ${lines.length} مهام`);
+    });
+
     document.getElementById('attDateInput').addEventListener('change', renderAttendanceTab);
     document.getElementById('btnSaveAttendance').addEventListener('click', () => {
       const date = document.getElementById('attDateInput').value;
@@ -1795,8 +2101,18 @@
       const targetPages = Math.max(1, Number(document.getElementById('goalTarget').value) || 1);
       const customTitle = document.getElementById('goalTitle').value.trim();
       const title = customTitle || `${subSubject || getSubject(subjectId)?.name || 'هدف'} — ${targetPages} صفحات`;
-      state.goals.unshift({ id: uid('goal'), title, studentId, subjectId, subSubject, targetPages });
+      state.goals.unshift({
+        id: uid('goal'), title, studentId, subjectId, subSubject, targetPages,
+        startDate: document.getElementById('goalStartDate').value,
+        startTime: document.getElementById('goalStartTime').value,
+        endDate: document.getElementById('goalEndDate').value,
+        endTime: document.getElementById('goalEndTime').value,
+        reward: document.getElementById('goalReward').value.trim(),
+        penalty: document.getElementById('goalPenalty').value.trim()
+      });
       document.getElementById('goalTitle').value = '';
+      document.getElementById('goalReward').value = '';
+      document.getElementById('goalPenalty').value = '';
       saveState(); renderTeacherAll(); toast('تم حفظ الهدف');
     });
 
@@ -1834,6 +2150,19 @@
       state.users.push({ id: uid('u'), name, username, password, role });
       document.getElementById('addUserForm').reset();
       saveState(); renderTeacherAll(); toast('تمت إضافة المستخدم');
+    });
+
+    document.getElementById('btnCloseEditModal').addEventListener('click', closeEditModal);
+    document.getElementById('btnCancelEditModal').addEventListener('click', closeEditModal);
+    document.getElementById('editModalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!pendingEditSave) return;
+      const vals = {};
+      document.querySelectorAll('#editModalFields [data-field]').forEach(el => {
+        vals[el.getAttribute('data-field')] = el.value;
+      });
+      pendingEditSave(vals);
+      closeEditModal();
     });
 
     document.getElementById('cpMainSubject').addEventListener('change', updateCpSubOptions);

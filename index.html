@@ -535,6 +535,55 @@
             </div>
           </div>
 
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-emerald-950">إضافة نقاط لطالب أو مجموعة طلاب</h2>
+                <p class="text-xs text-slate-500">يمكن إدخال قيمة موجبة للإضافة أو سالبة للخصم مع تحديد السبب</p>
+              </div>
+              <div class="flex gap-2">
+                <button id="btnManualSelectAll" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">تحديد الكل</button>
+                <button id="btnManualClearAll" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-500 hover:bg-slate-50">إلغاء التحديد</button>
+              </div>
+            </div>
+
+            <form id="manualPointsForm" class="space-y-3 text-sm">
+              <div id="manualPointsStudentsPicker" class="flex flex-wrap gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">عدد النقاط</label>
+                  <input id="manualPointsValue" type="number" step="1" value="10" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">سبب الإضافة / الخصم</label>
+                  <input id="manualPointsReason" type="text" required placeholder="مثال: مشاركة متميزة، حفظ إضافي، انضباط..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button type="submit" class="px-6 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold">اعتماد النقاط</button>
+              </div>
+            </form>
+
+            <div class="space-y-2 pt-3 border-t border-slate-100">
+              <h3 class="text-xs font-extrabold text-slate-700">سجل النقاط اليدوية المضافة</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                      <th class="py-2 px-3">الطالب</th>
+                      <th class="py-2 px-3">النقاط</th>
+                      <th class="py-2 px-3">السبب</th>
+                      <th class="py-2 px-3">التاريخ</th>
+                      <th class="py-2 px-3 text-center">إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manualPointsLogBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+              <p id="manualPointsEmpty" class="text-xs text-slate-400 text-center py-2">لا توجد نقاط يدوية مسجلة بعد.</p>
+            </div>
+          </div>
+
           <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-3">
             <h3 class="text-base font-extrabold text-emerald-950">ترتيب الطلاب بالنقاط</h3>
             <div id="pointsLeaderboard" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -816,6 +865,8 @@
       welcomeMessage: 'أهلاً بك في منصة نهضة، نسأل الله لك فتحاً وبركة في حفظك ✦',
       welcomeColor: 'emerald',
       lastDailyResetSyria: '',
+      taskPointsBank: {},
+      manualPointsLog: [],
       pendingRecitations: [],
       recitationTypes: ['حفظ جديد', 'مراجعة قريبة', 'مراجعة بعيدة', 'سبر'],
       pointsConfig: {
@@ -910,6 +961,8 @@
       merged.welcomeMessage = typeof p.welcomeMessage === 'string' ? p.welcomeMessage : base.welcomeMessage;
       merged.welcomeColor = ['emerald','royal','amber','plum','slate'].includes(p.welcomeColor) ? p.welcomeColor : 'emerald';
       merged.lastDailyResetSyria = typeof p.lastDailyResetSyria === 'string' ? p.lastDailyResetSyria : '';
+      merged.taskPointsBank = (p.taskPointsBank && typeof p.taskPointsBank === 'object') ? p.taskPointsBank : {};
+      merged.manualPointsLog = Array.isArray(p.manualPointsLog) ? p.manualPointsLog : [];
       merged.pendingRecitations = Array.isArray(p.pendingRecitations) ? p.pendingRecitations : [];
       merged.pointsConfig = { ...base.pointsConfig, ...(p.pointsConfig || {}) };
       merged.pointsConfig.perSubjectPage = { ...(base.pointsConfig.perSubjectPage || {}), ...(p.pointsConfig?.perSubjectPage || {}) };
@@ -996,6 +1049,23 @@
     function runDailyTaskResetIfNeeded() {
       const syriaToday = getSyriaDateKey();
       if (state.lastDailyResetSyria === syriaToday) return false;
+
+      // Save all earned task points from the previous day(s) into the permanent bank
+      if (state.lastDailyResetSyria && Array.isArray(state.tasks)) {
+        if (!state.taskPointsBank || typeof state.taskPointsBank !== 'object') {
+          state.taskPointsBank = {};
+        }
+        getStudents().forEach(stu => {
+          let earnedToday = 0;
+          state.tasks.forEach(t => {
+            earnedToday += calcStudentTaskPoints(t, stu.id);
+          });
+          if (earnedToday > 0) {
+            state.taskPointsBank[stu.id] = (Number(state.taskPointsBank[stu.id]) || 0) + earnedToday;
+          }
+        });
+      }
+
       state.lastDailyResetSyria = syriaToday;
       if (Array.isArray(state.tasks)) {
         state.tasks.forEach(t => {
@@ -1243,7 +1313,7 @@
         recitePts += (Number(r.pagesCount) || 0) * rate;
       });
 
-      let taskPts = 0;
+      let taskPts = Number(state.taskPointsBank?.[studentId]) || 0;
       state.tasks.forEach(t => {
         taskPts += calcStudentTaskPoints(t, studentId);
       });
@@ -1261,7 +1331,12 @@
         });
       });
 
-      return { recitePts, taskPts, attPts, examPts, total: recitePts + taskPts + attPts + examPts };
+      let manualPts = 0;
+      (state.manualPointsLog || []).forEach(entry => {
+        if (entry.studentId === studentId) manualPts += Number(entry.points) || 0;
+      });
+
+      return { recitePts, taskPts, attPts, examPts, manualPts, total: recitePts + taskPts + attPts + examPts + manualPts };
     }
 
     function getStudentAbsences(studentId) {
@@ -1976,7 +2051,61 @@
         });
       });
 
+      renderManualPointsSection();
       renderLeaderboard();
+    }
+
+    function renderManualPointsSection() {
+      const picker = document.getElementById('manualPointsStudentsPicker');
+      if (picker) {
+        const prevChecked = new Set(Array.from(picker.querySelectorAll('.manual-stu-cb:checked')).map(c => c.value));
+        const students = getStudents();
+        picker.innerHTML = students.length === 0
+          ? `<span class="text-xs text-slate-400">لا يوجد طلاب.</span>`
+          : students.map(s => `
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer">
+              <input type="checkbox" value="${esc(s.id)}" class="manual-stu-cb accent-emerald-800" ${prevChecked.has(s.id) ? 'checked' : ''} />
+              <span>${esc(s.name)}</span>
+            </label>
+          `).join('');
+      }
+
+      const tbody = document.getElementById('manualPointsLogBody');
+      const empty = document.getElementById('manualPointsEmpty');
+      if (!tbody || !empty) return;
+      const logs = (state.manualPointsLog || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      if (logs.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      tbody.innerHTML = logs.map(entry => {
+        const pts = Number(entry.points) || 0;
+        const ptsCls = pts >= 0 ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50';
+        return `
+          <tr>
+            <td class="py-2 px-3 font-bold text-slate-800">${esc(getUser(entry.studentId)?.name || '—')}</td>
+            <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full font-extrabold ${ptsCls}">${pts > 0 ? '+' + pts : pts}</span></td>
+            <td class="py-2 px-3 text-slate-700">${esc(entry.reason || '—')}</td>
+            <td class="py-2 px-3 text-slate-500">${esc(entry.date || '')}</td>
+            <td class="py-2 px-3 text-center">
+              <button type="button" data-del-manual-pts="${esc(entry.id)}" class="text-rose-600 font-bold hover:underline">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-del-manual-pts]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-del-manual-pts');
+        askConfirm('حذف هذه النقاط اليدوية؟', () => {
+          state.manualPointsLog = (state.manualPointsLog || []).filter(x => x.id !== id);
+          saveState();
+          renderManualPointsSection();
+          renderLeaderboard();
+          toast('تم حذف النقاط اليدوية');
+        });
+      }));
     }
 
     function renderLeaderboard() {
@@ -2147,7 +2276,7 @@
           <div class="space-y-2">
             <h3 class="text-sm font-extrabold text-emerald-950">تفصيل النقاط</h3>
             <p class="text-xs text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-200">
-              التسميع: <b>${pts.recitePts}</b> • المهام: <b>${pts.taskPts}</b> • الحضور: <b>${pts.attPts}</b> • السبر: <b>${pts.examPts}</b> • المجموع: <b>${pts.total} نقطة</b>
+              التسميع: <b>${pts.recitePts}</b> • المهام: <b>${pts.taskPts}</b> • الحضور: <b>${pts.attPts}</b> • السبر: <b>${pts.examPts}</b> • إضافات الأستاذ: <b>${pts.manualPts >= 0 ? '+' + pts.manualPts : pts.manualPts}</b> • المجموع: <b>${pts.total} نقطة</b>
             </p>
           </div>
 
@@ -2344,6 +2473,7 @@
         <div class="flex justify-between"><span>المهام:</span><b>${pts.taskPts}</b></div>
         <div class="flex justify-between"><span>الحضور:</span><b>${pts.attPts}</b></div>
         <div class="flex justify-between"><span>السبر:</span><b>${pts.examPts}</b></div>
+        <div class="flex justify-between"><span>إضافات الأستاذ:</span><b>${pts.manualPts >= 0 ? '+' + pts.manualPts : pts.manualPts}</b></div>
       `;
 
       const abs = getStudentAbsences(sid);
@@ -2782,6 +2912,39 @@
       if (checked.length === 0) return toast('حدد مهمة واحدة على الأقل', 'err');
       state.tasks.forEach(t => { if (checked.includes(t.id)) t.points = val; });
       saveState(); renderPointsTab(); toast('تم تطبيق النقاط على المهام المحددة');
+    });
+
+    document.getElementById('btnManualSelectAll').addEventListener('click', () => {
+      document.querySelectorAll('.manual-stu-cb').forEach(c => { c.checked = true; });
+    });
+    document.getElementById('btnManualClearAll').addEventListener('click', () => {
+      document.querySelectorAll('.manual-stu-cb').forEach(c => { c.checked = false; });
+    });
+    document.getElementById('manualPointsForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const selectedIds = Array.from(document.querySelectorAll('.manual-stu-cb:checked')).map(c => c.value);
+      if (selectedIds.length === 0) return toast('اختر طالباً واحداً على الأقل', 'err');
+      const pts = Number(document.getElementById('manualPointsValue').value);
+      if (!Number.isFinite(pts) || pts === 0) return toast('أدخل قيمة نقاط غير صفرية', 'err');
+      const reason = document.getElementById('manualPointsReason').value.trim();
+      if (!reason) return toast('اكتب سبب إضافة أو خصم النقاط', 'err');
+
+      if (!Array.isArray(state.manualPointsLog)) state.manualPointsLog = [];
+      const date = todayStr();
+      selectedIds.forEach(sid => {
+        state.manualPointsLog.unshift({
+          id: uid('mpts'),
+          studentId: sid,
+          points: pts,
+          reason,
+          date
+        });
+      });
+      document.getElementById('manualPointsReason').value = '';
+      saveState();
+      renderManualPointsSection();
+      renderLeaderboard();
+      toast(`تم تسجيل النقاط لـ ${selectedIds.length} ${selectedIds.length === 1 ? 'طالب' : 'طلاب'}`);
     });
 
     document.getElementById('addUserForm').addEventListener('submit', e => {

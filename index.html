@@ -48,6 +48,21 @@
       color: rgba(253, 230, 138, 0.35);
       pointer-events: none;
     }
+    .welcome-banner[data-theme="emerald"] {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #115e59 100%);
+    }
+    .welcome-banner[data-theme="royal"] {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0369a1 100%);
+    }
+    .welcome-banner[data-theme="amber"] {
+      background: linear-gradient(135deg, #92400e 0%, #b45309 55%, #d97706 100%);
+    }
+    .welcome-banner[data-theme="plum"] {
+      background: linear-gradient(135deg, #581c87 0%, #7e22ce 55%, #9d174d 100%);
+    }
+    .welcome-banner[data-theme="slate"] {
+      background: linear-gradient(135deg, #0f172a 0%, #334155 55%, #1e293b 100%);
+    }
     @media print {
       header, nav, .no-print { display: none !important; }
       body { background: #fff !important; }
@@ -145,6 +160,16 @@
             <label class="block text-[11px] font-bold text-emerald-900 mb-1">عبارة ترحيبية تظهر أول شيء في صفحة الطالب</label>
             <input id="welcomeMessageInput" type="text" placeholder="مثال: بارك الله في همتك، اجعل وردك اليومي نوراً لقلبك ✦" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-700/25" />
           </div>
+          <div class="sm:w-44">
+            <label class="block text-[11px] font-bold text-emerald-900 mb-1">لون رسالة الأستاذ</label>
+            <select id="welcomeColorSelect" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white font-bold focus:outline-none focus:ring-2 focus:ring-emerald-700/25">
+              <option value="emerald">زمردي (افتراضي)</option>
+              <option value="royal">أزرق ملكي</option>
+              <option value="amber">ذهبي / عنبري</option>
+              <option value="plum">بنفسجي ملكي</option>
+              <option value="slate">داكن أنيق</option>
+            </select>
+          </div>
           <button id="btnSaveWelcomeMessage" type="button" class="sm:mt-5 px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shrink-0">حفظ العبارة</button>
         </div>
 
@@ -208,6 +233,28 @@
                 <button type="submit" id="btnSaveRec" class="px-6 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold shadow-sm transition">حفظ التسميع</button>
               </div>
             </form>
+          </div>
+
+          <div id="pendingRecitationsCard" class="hidden bg-amber-50/70 rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-amber-200 flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm text-amber-950">طلبات تسميع بانتظار موافقة الأستاذ <span id="pendingRecCountBadge" class="mr-1 px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-xs">0</span></h3>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-sm border-collapse">
+                <thead>
+                  <tr class="bg-amber-100/70 border-b border-amber-200 text-xs font-bold text-amber-950">
+                    <th class="py-2.5 px-4 whitespace-nowrap">الطالب</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">المادة / الفرع</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">الصفحات</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">النوع</th>
+                    <th class="py-2.5 px-4 whitespace-nowrap">التاريخ</th>
+                    <th class="py-2.5 px-4">ملاحظات</th>
+                    <th class="py-2.5 px-4 text-center whitespace-nowrap">الموافقة</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingRecitationsBody" class="divide-y divide-amber-200/70 bg-white/80"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -614,10 +661,62 @@
 
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold text-emerald-950">مهامك اليومية</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm font-extrabold text-emerald-950">مهامك اليومية</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">تتجدد الساعة 12 بالليل (توقيت سورية)</span>
+            </div>
             <div id="studentTaskGroupFilterBar" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div id="studentTasksList" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold text-emerald-950">إضافة تسميع (بانتظار موافقة الأستاذ)</h2>
+            <span class="text-[11px] text-slate-500 font-medium">لن يُحتسب في السجل والنقاط إلا بعد اعتماد الأستاذ</span>
+          </div>
+          <form id="studentRecitationForm" class="space-y-3 text-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">المادة الرئيسية</label>
+                <select id="stuRecMainSubject" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">المادة الثانوية</label>
+                <select id="stuRecSubSubject" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">نوع التسميع</label>
+                <select id="stuRecType" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">من صفحة</label>
+                <input id="stuRecFromPage" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">إلى صفحة</label>
+                <input id="stuRecToPage" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ</label>
+                <input id="stuRecDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label>
+              <input id="stuRecNotes" type="text" placeholder="أي ملاحظة للأستاذ..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs sm:text-sm">إرسال طلب التسميع للموافقة</button>
+            </div>
+          </form>
+
+          <div id="studentPendingRecWrap" class="hidden space-y-2 pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-extrabold text-amber-800">طلباتك المعلقة بانتظار الموافقة</h3>
+            <div id="studentPendingRecList" class="space-y-2"></div>
+          </div>
         </div>
 
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -715,6 +814,9 @@
     const DEFAULT_STATE = {
       logoDataUrl: '',
       welcomeMessage: 'أهلاً بك في منصة نهضة، نسأل الله لك فتحاً وبركة في حفظك ✦',
+      welcomeColor: 'emerald',
+      lastDailyResetSyria: '',
+      pendingRecitations: [],
       recitationTypes: ['حفظ جديد', 'مراجعة قريبة', 'مراجعة بعيدة', 'سبر'],
       pointsConfig: {
         perSubjectPage: { 'sub-1': 10, 'sub-2': 8, 'sub-3': 6 },
@@ -806,6 +908,9 @@
       const base = JSON.parse(JSON.stringify(DEFAULT_STATE));
       const merged = { ...base, ...p };
       merged.welcomeMessage = typeof p.welcomeMessage === 'string' ? p.welcomeMessage : base.welcomeMessage;
+      merged.welcomeColor = ['emerald','royal','amber','plum','slate'].includes(p.welcomeColor) ? p.welcomeColor : 'emerald';
+      merged.lastDailyResetSyria = typeof p.lastDailyResetSyria === 'string' ? p.lastDailyResetSyria : '';
+      merged.pendingRecitations = Array.isArray(p.pendingRecitations) ? p.pendingRecitations : [];
       merged.pointsConfig = { ...base.pointsConfig, ...(p.pointsConfig || {}) };
       merged.pointsConfig.perSubjectPage = { ...(base.pointsConfig.perSubjectPage || {}), ...(p.pointsConfig?.perSubjectPage || {}) };
       merged.users = Array.isArray(p.users) ? p.users : base.users;
@@ -869,6 +974,37 @@
       } catch (e) {
         setSyncBadge('محلي (تحقق من النت)', 'err');
       }
+    }
+
+    function getSyriaDateKey() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Damascus',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const y = parts.find(x => x.type === 'year')?.value || '';
+        const m = parts.find(x => x.type === 'month')?.value || '';
+        const d = parts.find(x => x.type === 'day')?.value || '';
+        return `${y}-${m}-${d}`;
+      } catch (e) {
+        return todayStr();
+      }
+    }
+
+    function runDailyTaskResetIfNeeded() {
+      const syriaToday = getSyriaDateKey();
+      if (state.lastDailyResetSyria === syriaToday) return false;
+      state.lastDailyResetSyria = syriaToday;
+      if (Array.isArray(state.tasks)) {
+        state.tasks.forEach(t => {
+          t.completedBy = [];
+          t.completions = {};
+        });
+      }
+      saveState();
+      return true;
     }
 
     function saveState() {
@@ -2030,9 +2166,70 @@
       `;
     }
 
+    function renderPendingRecitations() {
+      const pending = (state.pendingRecitations || []).filter(r => r.status !== 'rejected');
+      const card = document.getElementById('pendingRecitationsCard');
+      const tbody = document.getElementById('pendingRecitationsBody');
+      const badge = document.getElementById('pendingRecCountBadge');
+      if (!card || !tbody) return;
+      if (pending.length === 0) { card.classList.add('hidden'); tbody.innerHTML = ''; return; }
+      card.classList.remove('hidden');
+      badge.textContent = String(pending.length);
+      tbody.innerHTML = pending.map(r => `
+        <tr>
+          <td class="py-2.5 px-4 font-bold whitespace-nowrap">${esc(getUser(r.studentId)?.name || '—')}</td>
+          <td class="py-2.5 px-4 whitespace-nowrap">
+            <div class="text-xs font-bold text-emerald-900">${esc(getSubject(r.subjectId)?.name || '—')}</div>
+            <div class="text-[11px] text-slate-500">${esc(r.subSubject || '')}</div>
+          </td>
+          <td class="py-2.5 px-4 whitespace-nowrap font-bold">ص ${r.fromPage} ← ${r.toPage} <span class="text-emerald-700 text-xs">(${r.pagesCount} ص)</span></td>
+          <td class="py-2.5 px-4 text-xs whitespace-nowrap">${esc(r.type)}</td>
+          <td class="py-2.5 px-4 text-xs text-slate-500 whitespace-nowrap">${esc(r.date)}</td>
+          <td class="py-2.5 px-4 text-xs text-slate-600 max-w-[160px] truncate">${esc(r.notes || '—')}</td>
+          <td class="py-2.5 px-4 text-center whitespace-nowrap space-x-2 space-x-reverse">
+            <button type="button" data-approve-rec="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900">موافقة</button>
+            <button type="button" data-reject-rec="${esc(r.id)}" class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100">رفض</button>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('[data-approve-rec]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-approve-rec');
+        const req = (state.pendingRecitations || []).find(x => x.id === id);
+        if (!req) return;
+        const approved = {
+          id: uid('rec'),
+          studentId: req.studentId,
+          subjectId: req.subjectId,
+          subSubject: req.subSubject,
+          fromPage: req.fromPage,
+          toPage: req.toPage,
+          pagesCount: req.pagesCount,
+          type: req.type,
+          date: req.date,
+          notes: req.notes || ''
+        };
+        state.records.unshift(approved);
+        state.pendingRecitations = state.pendingRecitations.filter(x => x.id !== id);
+        saveState();
+        renderTeacherAll();
+        toast('تمت الموافقة وإضافة التسميع إلى السجل');
+      }));
+
+      tbody.querySelectorAll('[data-reject-rec]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-reject-rec');
+        state.pendingRecitations = (state.pendingRecitations || []).filter(x => x.id !== id);
+        saveState();
+        renderTeacherAll();
+        toast('تم رفض طلب التسميع');
+      }));
+    }
+
     function renderTeacherAll() {
       document.getElementById('welcomeMessageInput').value = state.welcomeMessage || '';
+      document.getElementById('welcomeColorSelect').value = state.welcomeColor || 'emerald';
       populateRecSelects(true);
+      renderPendingRecitations();
       renderTeacherRecords();
       renderSubjectsManage();
       renderTasksManage();
@@ -2049,11 +2246,53 @@
 
       const welcomeBanner = document.getElementById('studentWelcomeBanner');
       const welcomeText = document.getElementById('studentWelcomeText');
+      welcomeBanner.setAttribute('data-theme', state.welcomeColor || 'emerald');
       if (state.welcomeMessage && state.welcomeMessage.trim()) {
         welcomeBanner.classList.remove('hidden');
         welcomeText.textContent = state.welcomeMessage.trim();
       } else {
         welcomeBanner.classList.add('hidden');
+      }
+
+      const stuMainSel = document.getElementById('stuRecMainSubject');
+      const stuSubSel = document.getElementById('stuRecSubSubject');
+      const stuTypeSel = document.getElementById('stuRecType');
+      if (stuMainSel && stuSubSel && stuTypeSel) {
+        const prevMain = stuMainSel.value;
+        stuMainSel.innerHTML = state.subjects.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+        if (state.subjects.some(s => s.id === prevMain)) stuMainSel.value = prevMain;
+        const subList = getSubList(getSubject(stuMainSel.value));
+        const prevSub = stuSubSel.value;
+        stuSubSel.innerHTML = subList.length
+          ? subList.map(x => `<option value="${esc(x.name)}">${esc(x.name)} (${x.totalPages} ص)</option>`).join('')
+          : `<option value="">—</option>`;
+        if (subList.some(x => x.name === prevSub)) stuSubSel.value = prevSub;
+        const prevType = stuTypeSel.value;
+        stuTypeSel.innerHTML = state.recitationTypes.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        if (state.recitationTypes.includes(prevType)) stuTypeSel.value = prevType;
+        const stuDateInp = document.getElementById('stuRecDate');
+        if (stuDateInp && !stuDateInp.value) stuDateInp.value = todayStr();
+      }
+
+      const myPending = (state.pendingRecitations || []).filter(r => r.studentId === sid);
+      const pendingWrap = document.getElementById('studentPendingRecWrap');
+      const pendingList = document.getElementById('studentPendingRecList');
+      if (pendingWrap && pendingList) {
+        if (myPending.length === 0) {
+          pendingWrap.classList.add('hidden');
+          pendingList.innerHTML = '';
+        } else {
+          pendingWrap.classList.remove('hidden');
+          pendingList.innerHTML = myPending.map(r => `
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 text-xs">
+              <div>
+                <b class="text-emerald-950">${esc(getSubject(r.subjectId)?.name || '—')}</b>
+                <span class="text-slate-600"> / ${esc(r.subSubject || '—')} — ص ${r.fromPage} ← ${r.toPage} (${r.pagesCount} ص)</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 font-bold">بانتظار الموافقة</span>
+            </div>
+          `).join('');
+        }
       }
 
       const myGoals = state.goals.filter(g => g.studentId === sid || g.studentId === 'all');
@@ -2286,8 +2525,41 @@
 
     document.getElementById('btnSaveWelcomeMessage').addEventListener('click', () => {
       state.welcomeMessage = document.getElementById('welcomeMessageInput').value.trim();
+      state.welcomeColor = document.getElementById('welcomeColorSelect').value || 'emerald';
       saveState();
-      toast('تم حفظ العبارة الترحيبية');
+      toast('تم حفظ العبارة واللون');
+    });
+
+    document.getElementById('stuRecMainSubject').addEventListener('change', () => renderStudentView());
+
+    document.getElementById('studentRecitationForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'student') return;
+      const subjectId = document.getElementById('stuRecMainSubject').value;
+      const subSubject = document.getElementById('stuRecSubSubject').value;
+      const fromPage = Number(document.getElementById('stuRecFromPage').value) || 0;
+      const toPage = Number(document.getElementById('stuRecToPage').value) || 0;
+      if (fromPage < 1 || toPage < fromPage) return toast('تحقق من نطاق الصفحات', 'err');
+      const info = getSubInfo(subjectId, subSubject);
+      if (info && toPage > info.totalPages) return toast(`الحد الأقصى هو ${info.totalPages} صفحة`, 'err');
+      if (!Array.isArray(state.pendingRecitations)) state.pendingRecitations = [];
+      state.pendingRecitations.unshift({
+        id: uid('prec'),
+        studentId: currentUser.id,
+        subjectId,
+        subSubject,
+        fromPage,
+        toPage,
+        pagesCount: toPage - fromPage + 1,
+        type: document.getElementById('stuRecType').value,
+        date: document.getElementById('stuRecDate').value || todayStr(),
+        notes: document.getElementById('stuRecNotes').value.trim(),
+        status: 'pending'
+      });
+      document.getElementById('stuRecNotes').value = '';
+      saveState();
+      renderStudentView();
+      toast('تم إرسال طلب التسميع؛ بانتظار موافقة الأستاذ');
     });
 
     document.getElementById('btnUploadLogo').addEventListener('click', () => document.getElementById('logoFileInput').click());
@@ -2584,6 +2856,13 @@
     document.getElementById('btnConfirmYes').addEventListener('click', () => { if (pendingConfirm) pendingConfirm(); closeConfirm(); });
 
     document.getElementById('recDate').value = todayStr();
+    runDailyTaskResetIfNeeded();
+    setInterval(() => {
+      if (runDailyTaskResetIfNeeded()) {
+        renderAppShell();
+        toast('تم تجديد المهام اليومية الساعة 12 منتصف الليل بتوقيت سورية');
+      }
+    }, 30000);
     renderAppShell();
     initCloudSync();
   </script>

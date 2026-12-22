@@ -133,6 +133,9 @@
         </div>
 
         <div class="flex items-center gap-2">
+          <button id="btnBackupJson" type="button" class="hidden px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100 transition">نسخة JSON</button>
+          <button id="btnRestoreJson" type="button" class="hidden px-3 py-1.5 text-xs font-bold rounded-lg border border-amber-200 text-amber-900 bg-amber-50 hover:bg-amber-100 transition">استعادة</button>
+          <input id="restoreJsonInput" type="file" accept="application/json,.json" class="hidden" />
           <button id="btnUploadLogo" type="button" class="hidden px-3 py-1.5 text-xs font-bold rounded-lg border border-emerald-200 text-emerald-900 bg-emerald-50 hover:bg-emerald-100 transition">لوغو</button>
           <button id="btnLogout" type="button" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-rose-200 text-rose-700 bg-rose-50 hover:bg-rose-100 transition">خروج</button>
         </div>
@@ -950,6 +953,8 @@
     let lastCloudSnapshot = '';
     let cloudStream = null;
     let cloudSaveTimer = null;
+    let initialCloudLoaded = false;
+    const BACKUP_SNAPSHOT_KEY = 'nahda_last_good_snapshot_v3';
 
     function isValidState(p) {
       return Boolean(p && Array.isArray(p.users) && Array.isArray(p.subjects));
@@ -1008,11 +1013,42 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    function hasMeaningfulData(obj) {
+      if (!isValidState(obj)) return false;
+      const hasRecords = Array.isArray(obj.records) && obj.records.length > 0;
+      const hasManualPts = Array.isArray(obj.manualPointsLog) && obj.manualPointsLog.length > 0;
+      const hasPending = Array.isArray(obj.pendingRecitations) && obj.pendingRecitations.length > 0;
+      const hasCustomUsers = Array.isArray(obj.users) && obj.users.some(u => u.id !== 'u-teacher-1' && u.id !== 'u-student-1');
+      const hasAtt = obj.attendance && Object.keys(obj.attendance).length > 0;
+      return hasRecords || hasManualPts || hasPending || hasCustomUsers || hasAtt;
+    }
+
     function saveLocalState() {
-      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        const raw = JSON.stringify(state);
+        localStorage.setItem(STATE_KEY, raw);
+        if (hasMeaningfulData(state)) {
+          localStorage.setItem(BACKUP_SNAPSHOT_KEY, raw);
+        }
+      } catch (e) {}
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `nahda_backup_${todayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      toast('تم تحميل نسخة احتياطية JSON');
     }
 
     async function pushCloudState() {
+      if (!initialCloudLoaded) {
+        setSyncBadge('بانتظار القراءة أولاً', 'busy');
+        return;
+      }
       const snapshot = JSON.stringify(state);
       lastCloudSnapshot = snapshot;
       setSyncBadge('جاري الحفظ...', 'busy');
@@ -1112,9 +1148,16 @@
         const res = await fetch(FIREBASE_NODE_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        initialCloudLoaded = true;
         if (isValidState(data)) {
-          applyCloudPayload(data);
-        } else {
+          const remoteHasData = hasMeaningfulData(data);
+          const localHasData = hasMeaningfulData(state);
+          if (!remoteHasData && localHasData) {
+            await pushCloudState();
+          } else {
+            applyCloudPayload(data);
+          }
+        } else if (hasMeaningfulData(state)) {
           await pushCloudState();
         }
       } catch (e) {
@@ -1386,6 +1429,8 @@
       document.getElementById('roleBadge').textContent = isTeacher ? 'أستاذ' : 'طالب';
       document.getElementById('headerUserSubtitle').textContent = currentUser.name;
       document.getElementById('btnUploadLogo').classList.toggle('hidden', !isTeacher);
+      document.getElementById('btnBackupJson').classList.toggle('hidden', !isTeacher);
+      document.getElementById('btnRestoreJson').classList.toggle('hidden', !isTeacher);
       document.getElementById('logoUploadLabel').classList.toggle('cursor-pointer', isTeacher);
       document.getElementById('teacherView').classList.toggle('hidden', !isTeacher);
       document.getElementById('studentView').classList.toggle('hidden', isTeacher);
@@ -2692,6 +2737,34 @@
       toast('تم إرسال طلب التسميع؛ بانتظار موافقة الأستاذ');
     });
 
+    document.getElementById('btnBackupJson').addEventListener('click', () => {
+      if (currentUser?.role === 'teacher') exportJsonBackup();
+    });
+    document.getElementById('btnRestoreJson').addEventListener('click', () => {
+      if (currentUser?.role === 'teacher') document.getElementById('restoreJsonInput').click();
+    });
+    document.getElementById('restoreJsonInput').addEventListener('change', e => {
+      const f = e.target.files?.[0];
+      if (!f || currentUser?.role !== 'teacher') return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!isValidState(parsed)) return toast('ملف النسخة الاحتياطية غير صالح', 'err');
+          askConfirm('استبدال بيانات المنصة الحالية بالنسخة الاحتياطية المحددة؟', () => {
+            state = normalizeState(parsed);
+            initialCloudLoaded = true;
+            saveState();
+            renderAppShell();
+            toast('تمت استعادة النسخة الاحتياطية بنجاح');
+          });
+        } catch (err) {
+          toast('تعذّر قراءة ملف JSON', 'err');
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = '';
+    });
     document.getElementById('btnUploadLogo').addEventListener('click', () => document.getElementById('logoFileInput').click());
     document.getElementById('logoFileInput').addEventListener('change', e => {
       const f = e.target.files?.[0]; if (!f || currentUser?.role !== 'teacher') return;
